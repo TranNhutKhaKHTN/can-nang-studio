@@ -1,0 +1,32 @@
+{
+ "_doc": "Hồ sơ series: giọng, màn mở/kết, nhạc, linh vật, thư mục đăng. Studio đọc file này; thêm series mới = thêm 1 mục.",
+ "hong-chau": {
+  "name": "Sức Khỏe & Cân Nặng (Hồng Châu)",
+  "slugPrefix": "hc-",
+  "tag": "SỨC KHỎE & CÂN NẶNG",
+  "voice": "3fd2f9e5",
+  "tts": { "speed": 1.05, "num_step": 48, "takes": 2, "gap": 0.2, "lead": 0.1, "tail": 0.6 },
+  "persona": "xưng \"mình\", gọi người xem là \"bạn\"; người chia sẻ kiến thức, KHÔNG xưng bác sĩ",
+  "mascot": { "bow": "#ff4d6d", "shirt": "#3b82f6", "gender": "f" },
+  "music": { "file": "music/nhac-nen-goc.mp3", "from": 6, "volume": 0.07 },
+  "intro": null,
+  "introCfg": { "line1": "SỨC KHỎE", "line2": "CÂN NẶNG", "tag": "KIẾN THỨC GIẢM CÂN KHOA HỌC", "music": "brand/intro.wav" },
+  "outro": { "name": "HỒNG CHÂU", "role": "SỨC KHỎE & CÂN NẶNG", "phone": "081 81 027 27", "cta": "Gọi hoặc nhắn tin để được tư vấn", "follow": "THEO DÕI ĐỂ XEM TẬP TIẾP THEO", "avatar": "brand/hong-chau.png", "music": "brand/outro.wav" },
+  "upload": { "dir": "series-suc-khoe-can-nang", "seriesName": "Sức Khỏe & Cân Nặng", "titleSuffix": "| Sức Khỏe & Cân Nặng", "chungChung": "#GiamCanKhoaHoc", "fbSeries": "📚 Series \"Sức Khỏe & Cân Nặng\" cùng Hồng Châu", "descFooter": "📚 Series \"Sức Khỏe & Cân Nặng\" cùng Hồng Châu\n📞 Liên hệ tư vấn: 081 81 027 27\nℹ️ Thông tin tham khảo, không thay thế tư vấn của bác sĩ." },
+  "plan": "plans/hong-chau.json"
+ },
+ "quan-ly-can-nang": {
+  "name": "Quản Lý Cân Nặng Khoa Học",
+  "slugPrefix": "qlcn-",
+  "tag": "QUẢN LÝ CÂN NẶNG",
+  "voice": "3aaa336a",
+  "tts": { "speed": 1.2, "num_step": 32, "takes": 1, "gap": 0.25, "lead": 0.1, "tail": 0.8 },
+  "persona": "vai chuyên gia quản lý cân nặng xưng \"tôi\", gọi người xem là \"bạn\"; KHÔNG xưng bác sĩ",
+  "mascot": { "bow": "#ff4d6d", "shirt": "#3b82f6", "gender": "f" },
+  "music": { "file": "music/nhac-nen-goc.mp3", "from": 6, "volume": 0.07 },
+  "intro": null,
+  "outro": null,
+  "upload": { "dir": "series-quan-ly-can-nang", "seriesName": "Quản Lý Cân Nặng", "titleSuffix": "| Quản Lý Cân Nặng", "chungChung": "#GiamCanKhoaHoc", "fbSeries": "📚 Series \"Quản Lý Cân Nặng Khoa Học\"", "descFooter": "📚 Series \"Quản Lý Cân Nặng Khoa Học\": hiểu cơ thể để giảm cân an toàn, bền vững.\nℹ️ Thông tin tham khảo, không thay thế tư vấn của bác sĩ." },
+  "plan": "plans/quan-ly-can-nang.json"
+ }
+}

@@ -1,0 +1,17 @@
+node_modules/
+cache/
+out/
+projects/
+# giọng đọc / timeline sinh ra cho từng video
+public/*
+!public/fonts/
+!public/sfx/
+!public/textures/
+!public/brand/
+!public/music/
+public/music/*
+!public/music/.gitkeep
+studio/settings.local.json
+__pycache__/
+*.pyc
+.DS_Store

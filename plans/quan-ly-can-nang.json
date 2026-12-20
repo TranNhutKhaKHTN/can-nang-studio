@@ -1,0 +1,126 @@
+{
+ "profile": "quan-ly-can-nang",
+ "source": "KICH-BAN-QUAN-LY-CAN-NANG-10-TAP.md (10 chủ đề gốc, chung với 01–10 của kế hoạch 60 tập)",
+ "episodes": [
+  {
+   "ep": 1,
+   "title": "Bạn Đang Thừa Cân Hay Đã Bị Béo Phì?",
+   "group": "NT",
+   "hook": "Có phải bạn đang nặng 80 ký?",
+   "shapes": "bmigauge · scale",
+   "origin": "Quetelet ~1830 · Ancel Keys 1972",
+   "ending": "Kiểm tra mốc BMI",
+   "status": "in_series",
+   "slug": "thua-can-hay-beo-phi",
+   "notes": "làm ở motion-video (layout toc)"
+  },
+  {
+   "ep": 2,
+   "title": "Tại Sao Bạn Ăn Không Nhiều Nhưng Vẫn Tăng Cân?",
+   "group": "NT",
+   "hook": "Bạn ăn ít hơn cả đồng nghiệp, vậy mà cân vẫn tăng?",
+   "shapes": "oil · drink · seesaw",
+   "origin": "Calorie: Clément 1824 · Atwater 1896",
+   "ending": "Đoán món hay quên đếm",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 3,
+   "title": "Bụng Càng Ngày Càng To: Đừng Chỉ Nghĩ Do Ăn Nhiều!",
+   "group": "NT",
+   "hook": "Bạn béo dáng quả táo hay quả lê?",
+   "shapes": "belly · body",
+   "origin": "Jean Vague 1947",
+   "ending": "Táo hay lê",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 4,
+   "title": "Người Gầy Vẫn Có Thể Có Nguy Cơ Chuyển Hóa!",
+   "group": "NT",
+   "hook": "Bạn gầy, nhưng ảnh cộng hưởng từ nói khác.",
+   "shapes": "comp · organs",
+   "origin": "TOFI: Jimmy Bell, Imperial College",
+   "ending": "Gửi bạn",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 5,
+   "title": "Thừa Cân Có Thực Sự Chỉ Là Vấn Đề Ngoại Hình?",
+   "group": "NT",
+   "hook": "Mỡ thừa đang \"nói chuyện\" với não bạn.",
+   "shapes": "fatcell · brain · icon",
+   "origin": "Leptin: Jeffrey Friedman 1994",
+   "ending": "Lần cuối kiểm tra máu",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 6,
+   "title": "Tại Sao Giảm Cân Nhiều Lần Vẫn Tăng Cân Trở Lại?",
+   "group": "NT",
+   "hook": "Giảm 5 ký rồi lại tăng 7 ký?",
+   "shapes": "wchart · seesaw",
+   "origin": "Yo-yo: Kelly Brownell · The Biggest Loser 2016",
+   "ending": "Con số",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 7,
+   "title": "5 Thói Quen Âm Thầm Khiến Cân Nặng Tăng Lên",
+   "group": "NT",
+   "hook": "Ngồi nhiều có thể làm bạn béo hơn ăn nhiều.",
+   "shapes": "steps · sleep · drink",
+   "origin": "NEAT: James Levine 1999",
+   "ending": "Con số 1–5",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 8,
+   "title": "Bạn Đang Giảm Cân Hay Chỉ Đang Mất Nước?",
+   "group": "NT",
+   "hook": "Giảm 2 ký trong 3 ngày? Phần lớn là nước.",
+   "shapes": "glyco · scale",
+   "origin": "Glycogen: Claude Bernard 1857",
+   "ending": "Lưu",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 9,
+   "title": "Tại Sao Người Béo Phì Không Nên Giảm Cân Cấp Tốc?",
+   "group": "NT",
+   "hook": "Muốn giảm 10 ký trong 1 tháng?",
+   "shapes": "gallbladder · muscle",
+   "origin": "Thí nghiệm Minnesota 1944",
+   "ending": "Rồi / Chưa",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  },
+  {
+   "ep": 10,
+   "title": "Muốn Thay Đổi Cân Nặng, Hãy Bắt Đầu Bằng Việc Hiểu Cơ Thể!",
+   "group": "NT",
+   "hook": "Nặng 80 ký? Giảm chừng 5 ký đã khác.",
+   "shapes": "checkup · wchart",
+   "origin": "DPP 2002",
+   "ending": "Từ khóa \"BẮT ĐẦU\"",
+   "status": "idea",
+   "slug": "",
+   "notes": ""
+  }
+ ]
+}
