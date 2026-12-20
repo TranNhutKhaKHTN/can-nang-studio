@@ -109,27 +109,56 @@ def fold(w):
     return w
 
 
+NUMW = {"0": "không", "1": "một", "2": "hai", "3": "ba", "4": "bốn", "5": "năm", "6": "sáu", "7": "bảy", "8": "tám", "9": "chín", "10": "mười"}
+
+
 def score(text, heard):
-    a, b = [fold(w) for w in words(text)], [fold(w) for w in words(heard)]
+    """Whisper hay ghi số bằng chữ số ("thứ 2"): đổi về chữ trước khi so"""
+    a = [fold(w) for w in words(text)]
+    b = [fold(NUMW.get(w, w)) for w in words(heard)]
+    a = ["bốn" if w == "tư" else w for w in a]
+    b = ["bốn" if w == "tư" else w for w in b]
     return difflib.SequenceMatcher(None, a, b).ratio(), [w for w in a if w not in b]
 
 
+def padded(w):
+    """bản có 0,5 s im lặng phía trước: Whisper hay bỏ sót chữ đầu nếu file bắt đầu ngay bằng tiếng"""
+    out = w + ".pad.wav"
+    if not os.path.exists(out):
+        subprocess.run([FF, "-v", "error", "-y", "-f", "lavfi", "-t", "0.5", "-i", f"anullsrc=r={RATE}:cl=mono", "-i", w,
+                        "-filter_complex", "[0][1]concat=n=2:v=0:a=1", "-ar", str(RATE), "-ac", "1", out], check=True)
+    return out
+
+
+def lead_missing(text, heard):
+    """giọng 3fd2f9e5 hay nuốt chữ đầu câu (nhất là "Hai," "Bốn," "Năm,"): chữ đầu không có trong 4 chữ đầu nghe được"""
+    a = [fold(w) for w in words(text)]
+    b = [fold(w) for w in words(heard)][:4]
+    num = {"một": "1", "hai": "2", "ba": "3", "bốn": "4", "năm": "5", "sáu": "6", "bảy": "7", "tám": "8", "chín": "9", "mười": "10"}
+    return bool(a) and a[0] not in b and num.get(a[0]) not in b
+
+
 def best_take(line, cfg, speed, cache):
-    """Tạo tối đa `takes` bản đọc (seed khác nhau), giữ bản Whisper nghe khớp kịch bản nhất."""
+    """Tạo `takes` bản đọc (seed khác nhau), giữ bản Whisper nghe khớp kịch bản nhất.
+    Bản nuốt chữ đầu câu bị trừ điểm nặng; nếu mọi bản đều nuốt thì đọc thêm tới 4 bản."""
     text = line["text"].strip()
     takes = int(line.get("takes", cfg.get("takes", 1)))
     base = int(line.get("seed", cfg.get("seed", 1000)))
     best = None
-    for k in range(takes):
+    k = 0
+    limit = takes
+    while k < limit:
         c = {**cfg, "seed": base + k * 7919}
-        w = tts(text, c, speed, cache)
-        if takes == 1:
+        # lead_in (vd "Ừm, "): giọng 3fd2f9e5 hay nuốt chữ đầu → cho nó nuốt tiếng đệm thay cho chữ thật
+        w = tts(cfg.get("lead_in", "") + text, c, speed, cache)
+        k += 1
+        if takes == 1 and limit == 1 and not cfg.get("qa_single"):
             return w
-        qa = w + ".qa.json"
+        qa = w + ".qa2.json"
         if os.path.exists(qa):
             heard = json.load(open(qa, encoding="utf-8"))["heard"]
         else:
-            heard = transcribe(w)
+            heard = transcribe(padded(w))
             if heard is None:
                 return w
             json.dump({"heard": heard}, open(qa, "w", encoding="utf-8"), ensure_ascii=False)
@@ -138,13 +167,22 @@ def best_take(line, cfg, speed, cache):
             r2, miss2 = score(line["sub"], heard)
             if r2 > r:
                 r, miss = r2, miss2
+        lm = lead_missing(text, heard) and (not line.get("sub") or lead_missing(line["sub"], heard))
+        if lm:
+            r -= 0.3
+        hw = words(heard)
+        if cfg.get("lead_in") and hw and hw[0] in ("ừm", "ừ", "um", "ờm", "hừm", "ơ", "ừn", "ưm"):
+            r -= 0.3  # lộ tiếng đệm
+            miss = ["(lộ tiếng đệm)"] + miss
         if best is None or r > best[0]:
-            best = (r, w, miss)
+            best = (r, w, miss, lm)
         if r >= 0.995:
             break
-    r, w, miss = best
-    flag = "" if not miss else f"  ⚠ nghe chưa rõ: {', '.join(miss[:6])}"
-    print(f"   {r * 100:5.1f}%  {text[:40]}…{flag}")
+        if k == limit and best[3] and limit < 4:
+            limit += 1  # mọi bản đều nuốt chữ đầu → đọc thêm
+    r, w, miss, lm = best
+    flag = (f"  ⚠ nghe chưa rõ: {', '.join(miss[:6])}" if miss else "") + ("  ✗ NUỐT CHỮ ĐẦU CÂU" if lm else "")
+    print(f"   {max(r, 0) * 100:5.1f}%  {text[:40]}…{flag}  ({k} bản)")
     return w
 
 

@@ -125,6 +125,8 @@ def validate(cfg, profile=None):
             R.w(f"beat {bid}", "text có chữ số → giọng đọc dễ sai; viết số bằng chữ trong text, để chữ số ở sub")
         if re.search(r"[A-Z]{2,}", txt) and not b.get("sub"):
             R.w(f"beat {bid}", "text có chữ viết tắt (vd BMI) → viết cách đọc trong text (\"bi em ai\"), giữ chữ gốc ở sub")
+        if re.match(r"(?i)^(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*[,.:]", txt):
+            R.w(f"beat {bid}", "mở câu bằng 1 chữ số đứng riêng (\"Hai, …\"): giọng hay nuốt mất → viết \"Thói quen thứ hai là…\" / \"Việc thứ hai là…\"")
         n = syllables(txt)
         if n > 26:
             R.w(f"beat {bid}", f"câu dài {n} chữ, nên ≤ 20 (dễ đọc, phụ đề gọn)")

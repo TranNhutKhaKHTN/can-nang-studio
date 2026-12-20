@@ -5,7 +5,7 @@
   "slugPrefix": "hc-",
   "tag": "SỨC KHỎE & CÂN NẶNG",
   "voice": "3fd2f9e5",
-  "tts": { "speed": 1.05, "num_step": 48, "takes": 2, "gap": 0.2, "lead": 0.1, "tail": 0.6 },
+  "tts": { "speed": 1.05, "num_step": 48, "takes": 2, "gap": 0.2, "lead": 0.1, "tail": 0.6, "lead_in": "Ừm, ", "_lead_in": "giọng này nuốt chữ đầu câu (mẫu tham chiếu kém) → đọc kèm tiếng đệm để nó nuốt tiếng đệm; bỏ khi đã làm lại mẫu giọng" },
   "persona": "xưng \"mình\", gọi người xem là \"bạn\"; người chia sẻ kiến thức, KHÔNG xưng bác sĩ",
   "mascot": { "bow": "#ff4d6d", "shirt": "#3b82f6", "gender": "f" },
   "music": { "file": "music/nhac-nen-goc.mp3", "from": 6, "volume": 0.07 },

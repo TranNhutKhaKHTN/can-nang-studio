@@ -30,7 +30,7 @@ Người xem lướt Reels không muốn nghe thuật ngữ hay nghiên cứu d�
 - Nêu ra điều gì thì phải nói luôn VÌ SAO, bằng 1 câu dễ hiểu, theo chuỗi: chuyện gì xảy ra → vì sao → nên thế nào.
   Ví dụ: "Bạn nhịn ăn tối. Vì đói quá, cơ thể tưởng đang thiếu ăn. Nên bữa sau nó giữ mỡ lại nhiều hơn."
 - Mỗi lời khuyên ở phần việc cần làm cũng kèm lý do ngắn.
-  Ví dụ: "Một, ăn rau trước, vì rau làm bụng no nhanh nên bạn tự ăn ít cơm hơn."
+  Ví dụ: "Việc đầu tiên là ăn rau trước." + "Vì rau làm bụng no nhanh, nên tự nhiên bạn ăn ít cơm hơn."
 
 ### 1.3 Mạch lời liền, có từ nối
 - Câu sau phải nối với câu trước như đang kể chuyện, KHÔNG liệt kê rời rạc. Gần như mỗi beat (trừ hook) mở bằng hoặc chứa một từ nối:
@@ -49,7 +49,7 @@ hook (≤ 12 chữ, ≤ 2 giây, câu hỏi chạm đúng chuyện của ngườ
 → tình huống quen + ngộ nhận: "Bạn nghĩ… Nhưng thật ra…"
 → VÌ SAO: giải thích bằng 1 so sánh đời thường, có hình minh họa
 → hệ quả: nếu cứ như vậy thì sao (nói nhẹ nhàng, không dọa)
-→ 2–4 việc làm được ngay hôm nay, mỗi việc kèm lý do ngắn (beat "t1", "t2", "t3")
+→ 2–4 việc làm được ngay hôm nay, mỗi việc kèm lý do ngắn (beat "t1", "t1b", "t2", "t2b"…)
 → câu tóm lại 1 dòng dễ nhớ → 1 câu hỏi tương tác cuối (beat "ask").
 Một video chỉ có MỘT ý chính, thừa ý thì bỏ.
 
@@ -58,6 +58,8 @@ Một video chỉ có MỘT ý chính, thừa ý thì bỏ.
 - Tổng 40–60 giây (khoảng 200–300 chữ, 15–22 beat; giọng đọc ~6 chữ/giây).
 - "text" = chữ cho giọng đọc: VIẾT SỐ BẰNG CHỮ ("hai bát cơm"), viết tắt theo cách đọc ("bi em ai"), tên nước ngoài phiên âm.
   "sub" = chữ hiện trên phụ đề nếu khác text (chữ số, BMI). Không khác thì bỏ "sub".
+- Giọng đọc hay NUỐT CHỮ ĐẦU CÂU nếu câu mở bằng 1 chữ ngắn đứng riêng: KHÔNG viết "Hai, ngủ thiếu giấc…".
+  Viết "Thói quen thứ hai là ngủ thiếu giấc." / "Việc thứ hai, bạn hãy…". Mỗi ý trong danh sách nên có 2 beat: 1 câu nêu ý + 1 câu ví dụ/lý do.
 - "pause" (giây, tùy chọn) = nghỉ sau câu: 0.1–0.4.
 - "id" = tên ngắn không dấu, chữ thường: hook, hook2, myth, why, vidu, t1, t2, t3, recap, ask…
 - "no_break": cụm từ không được ngắt dòng phụ đề.
@@ -217,7 +219,7 @@ Người xem lướt Reels không muốn nghe thuật ngữ hay nghiên cứu d�
 - Nêu ra điều gì thì phải nói luôn VÌ SAO, bằng 1 câu dễ hiểu, theo chuỗi: chuyện gì xảy ra → vì sao → nên thế nào.
   Ví dụ: "Bạn nhịn ăn tối. Vì đói quá, cơ thể tưởng đang thiếu ăn. Nên bữa sau nó giữ mỡ lại nhiều hơn."
 - Mỗi lời khuyên ở phần việc cần làm cũng kèm lý do ngắn.
-  Ví dụ: "Một, ăn rau trước, vì rau làm bụng no nhanh nên bạn tự ăn ít cơm hơn."
+  Ví dụ: "Việc đầu tiên là ăn rau trước." + "Vì rau làm bụng no nhanh, nên tự nhiên bạn ăn ít cơm hơn."
 
 ### 1.3 Mạch lời liền, có từ nối
 - Câu sau phải nối với câu trước như đang kể chuyện, KHÔNG liệt kê rời rạc. Gần như mỗi beat (trừ hook) mở bằng hoặc chứa một từ nối:
@@ -236,7 +238,7 @@ hook (≤ 12 chữ, ≤ 2 giây, câu hỏi chạm đúng chuyện của ngườ
 → tình huống quen + ngộ nhận: "Bạn nghĩ… Nhưng thật ra…"
 → VÌ SAO: giải thích bằng 1 so sánh đời thường, có hình minh họa
 → hệ quả: nếu cứ như vậy thì sao (nói nhẹ nhàng, không dọa)
-→ 2–4 việc làm được ngay hôm nay, mỗi việc kèm lý do ngắn (beat "t1", "t2", "t3")
+→ 2–4 việc làm được ngay hôm nay, mỗi việc kèm lý do ngắn (beat "t1", "t1b", "t2", "t2b"…)
 → câu tóm lại 1 dòng dễ nhớ → 1 câu hỏi tương tác cuối (beat "ask").
 Một video chỉ có MỘT ý chính, thừa ý thì bỏ.
 
@@ -245,6 +247,8 @@ Một video chỉ có MỘT ý chính, thừa ý thì bỏ.
 - Tổng 40–60 giây (khoảng 200–300 chữ, 15–22 beat; giọng đọc ~6 chữ/giây).
 - "text" = chữ cho giọng đọc: VIẾT SỐ BẰNG CHỮ ("hai bát cơm"), viết tắt theo cách đọc ("bi em ai"), tên nước ngoài phiên âm.
   "sub" = chữ hiện trên phụ đề nếu khác text (chữ số, BMI). Không khác thì bỏ "sub".
+- Giọng đọc hay NUỐT CHỮ ĐẦU CÂU nếu câu mở bằng 1 chữ ngắn đứng riêng: KHÔNG viết "Hai, ngủ thiếu giấc…".
+  Viết "Thói quen thứ hai là ngủ thiếu giấc." / "Việc thứ hai, bạn hãy…". Mỗi ý trong danh sách nên có 2 beat: 1 câu nêu ý + 1 câu ví dụ/lý do.
 - "pause" (giây, tùy chọn) = nghỉ sau câu: 0.1–0.4.
 - "id" = tên ngắn không dấu, chữ thường: hook, hook2, myth, why, vidu, t1, t2, t3, recap, ask…
 - "no_break": cụm từ không được ngắt dòng phụ đề.

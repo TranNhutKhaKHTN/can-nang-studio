@@ -181,6 +181,8 @@ def write_script(p):
     sc = {"slug": p["slug"], "title": cfg.get("title", p["slug"]), "voice": t["voice"], "speed": float(t.get("speed", 1.0)),
           "num_step": int(t.get("num_step", 32)), "takes": int(t.get("takes", 1)), "gap": float(t.get("gap", 0.25)),
           "lead": float(t.get("lead", 0.1)), "tail": float(t.get("tail", 0.6)), "no_break": cfg.get("no_break", []), "beats": []}
+    if t.get("lead_in"):
+        sc["lead_in"] = t["lead_in"]
     for b in cfg["beats"]:
         x = {"id": b["id"], "text": b["text"].strip()}
         for k in ("sub", "pause", "seed", "takes"):
