@@ -38,6 +38,12 @@ LAW = [
     (r"\bdroppii\b", "nhắc tên thương hiệu trong tập kiến thức"),
 ]
 
+CONNECT = ["thật ra", "nhưng", "vì", "bởi vì", "bởi", "nên", "thế nên", "cho nên", "vậy", "vậy là", "chưa hết", "không chỉ", "ngoài ra",
+           "ví dụ", "giống như", "hãy tưởng tượng", "nói cách khác", "tức là", "lúc đó", "khi đó", "kết quả là", "đó là lý do", "chính vì",
+           "từ đó", "thêm nữa", "tóm lại", "còn", "mà", "nếu", "rồi", "sau đó", "thế là", "lúc này", "trong khi", "hơn nữa",
+           "một,", "hai,", "ba,", "bốn,", "đầu tiên", "tiếp theo", "cuối cùng", "điều này", "chính"]
+JARGON = ["chuyển hóa cơ bản", "nội tiết", "insulin", "leptin", "ghrelin", "cortisol", "thâm hụt calo", "thâm hụt năng lượng", "kcal", "glycogen",
+          "lipid", "triglyceride", "đề kháng insulin", "trao đổi chất cơ bản", "tdee", "bmr", "macro", "carbohydrate", "protein"]
 BEAT_ID = re.compile(r"^[a-z][a-z0-9_]*$")
 AT_RE = re.compile(r"^([A-Za-z_][\w-]*?)?(\.end)?\s*([+-]\s*[\d.]+)?$")
 HEX = re.compile(r"^#[0-9a-fA-F]{3,8}$")
@@ -134,6 +140,20 @@ def validate(cfg, profile=None):
             R.w("hook", "mở bằng \"Bạn đang…\": giọng hay nuốt 2 chữ đầu → dùng \"Có phải bạn…\"")
         if re.match(r"(?i)^(vì sao|tại sao)", h):
             R.w("hook", "không mở bằng \"Vì sao/Tại sao\": mở bằng câu hỏi chạm nỗi đau hoặc con số")
+    # mạch lời: từ nối, lý do, ví dụ
+    body = [b for b in beats[1:] if b.get("id") != "ask" and (b.get("text") or "").strip()]
+    if len(body) >= 5:
+        low = [" " + (b.get("text") or "").lower() + " " for b in body]
+        linked = sum(1 for x in low if any(" " + c + " " in x[:40] or x.startswith(" " + c) for c in CONNECT))
+        if linked < 0.4 * len(body):
+            R.w("mạch lời", f"chỉ {linked}/{len(body)} câu có từ nối (thật ra, nhưng, vì, nên, ví dụ, giống như…): lời dễ bị rời rạc")
+        if not any(re.search(r"\b(vì|bởi|do đó|nên|cho nên|thế nên|chính vì)\b", x) for x in low):
+            R.w("mạch lời", "không có câu nào giải thích lý do (vì / nên / bởi vì): nêu điều gì phải nói vì sao")
+        if not any(re.search(r"(ví dụ|giống như|giống|như là|tưởng tượng|chẳng hạn|cũng như|bằng cỡ|bằng khoảng)", x) for x in low):
+            R.w("mạch lời", "không có ví dụ / so sánh đời thường (ví dụ, giống như, hãy tưởng tượng…)")
+        jar = sorted({w for w in JARGON for x in low if w in x})
+        if jar:
+            R.w("dễ hiểu", f"có thuật ngữ khó: {', '.join(jar)} → thay bằng từ đời thường hoặc giải thích ngay bằng ví dụ")
     if beats and not (25 <= total <= 75):
         R.w("độ dài", f"ước lượng {total:.0f} giây (nên 40–60 giây)")
 
@@ -425,7 +445,7 @@ def items_doc():
 def episode_doc(ep_row):
     if not ep_row:
         return "(không gắn tập trong kế hoạch)"
-    keys = [("ep", "Tập"), ("title", "Chủ đề"), ("hook", "Hook gợi ý"), ("shapes", "Hình chính gợi ý"), ("origin", "Góc nguồn gốc"), ("ending", "Kiểu kết"), ("notes", "Ghi chú")]
+    keys = [("ep", "Tập"), ("title", "Chủ đề"), ("hook", "Hook gợi ý"), ("shapes", "Hình chính gợi ý"), ("origin", "Dẫn chứng gợi ý (chỉ dùng nếu kể được bằng 1 câu đời thường; tên/năm chỉ ghi ở note)"), ("ending", "Kiểu kết"), ("notes", "Ghi chú")]
     return "\n".join(f"- {n}: {ep_row[k]}" for k, n in keys if ep_row.get(k) not in (None, ""))
 
 
