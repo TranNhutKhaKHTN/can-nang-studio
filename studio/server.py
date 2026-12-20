@@ -111,6 +111,11 @@ def ep_row(profile_id, ep):
     return next((e for e in plan["episodes"] if e["ep"] == int(ep)), None)
 
 
+def default_content(row):
+    """chưa nhập nội dung: lấy tiêu đề chủ đề của tập đang chọn; không có tập thì để chỗ trống cho người dùng dán"""
+    return row["title"] if row and row.get("title") else "<<< DÁN NỘI DUNG / Ý TƯỞNG / KỊCH BẢN CỦA BẠN VÀO ĐÂY >>>"
+
+
 def create_project(cfg, profile_id, ep=None, content="", slug=None):
     profile_id = profile_id or DEFAULT_PROFILE
     prof = check.profiles()[profile_id]
@@ -590,7 +595,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self.send_json(meta_json())
             if path == "/api/prompt":
                 prof = q.get("profile") or DEFAULT_PROFILE
-                return self.send_json({"prompt": check.build_prompt(prof, q.get("content") or "<<< DÁN NỘI DUNG / Ý TƯỞNG / KỊCH BẢN CỦA BẠN VÀO ĐÂY >>>", ep_row(prof, q.get("ep")))})
+                row = ep_row(prof, q.get("ep"))
+                return self.send_json({"prompt": check.build_prompt(prof, q.get("content") or default_content(row), row)})
             if path == "/api/projects":
                 return self.send_json(sorted([project_summary(p) for p in all_projects()], key=lambda x: x.get("updated") or "", reverse=True))
             if path.startswith("/api/project/"):
@@ -784,9 +790,10 @@ def cli(argv):
     prof, ep = opt("--profile"), opt("--ep")
     cmd = args[0] if args else ""
     if cmd == "prompt":
-        src = args[1] if len(args) > 1 else "<<< DÁN NỘI DUNG / Ý TƯỞNG / KỊCH BẢN CỦA BẠN VÀO ĐÂY >>>"
+        row = ep_row(prof or DEFAULT_PROFILE, ep)
+        src = args[1] if len(args) > 1 else default_content(row)
         content = open(src, encoding="utf-8").read() if os.path.isfile(src) else src
-        print(check.build_prompt(prof or DEFAULT_PROFILE, content, ep_row(prof or DEFAULT_PROFILE, ep)))
+        print(check.build_prompt(prof or DEFAULT_PROFILE, content, row))
     elif cmd == "check":
         cfg = check.parse_json(open(args[1], encoding="utf-8").read())
         rep = check.validate(cfg, prof or DEFAULT_PROFILE)
