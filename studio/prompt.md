@@ -103,6 +103,12 @@ Thuộc tính chung của mọi phần tử:
 THƯ VIỆN PHẦN TỬ (chỉ dùng các loại này; * = bắt buộc; ~ = dùng được trong anim):
 {{ITEMS}}
 
+Gợi ý chọn hình cho sinh động (ưu tiên hình đúng chủ đề thay vì chỉ chip chữ):
+- Nói tên món ăn/rau củ/trái cây → "food" đúng "kind" (có đủ yến mạch, đậu, đậu hũ, khoai, bắp, cà chua, cam, nho, bơ, tôm, hạt, bánh chưng, nem rán, mứt, hạt dưa, nước ép, nước ngọt, cà phê, kem, ly lắc, granola, súp…). Cần so sánh 2–3 món → layout "two"/"three" với các "food".
+- Nhãn bao bì, đường ẩn → "nutlabel" (hl = dòng đường). Quảng cáo đáng ngờ → "adphone".
+- Lộ trình theo tuần/ngày, danh sách việc theo thứ tự → "roadmap" (p chạy 0→1 theo lời đọc).
+- Hỏi đáp, câu chuyện khách hàng, mời nhắn tin → "chat". Huyết áp → "bp" (kèm câu khuyên gặp bác sĩ).
+
 ## 4. Phụ đề, âm thanh, nguồn
 - "header": {"line1", "line2", "idle"} = tiêu đề cố định trên cùng (≤ 8 chữ, 2 dòng, mỗi dòng ≤ 20 ký tự); "idle" = chữ trên ảnh bìa.
 - "capHl": [[cụm từ trong phụ đề, màu], …] tô màu 1–2 từ khóa mỗi câu (red = nguy cơ, green = việc nên làm, blue = thuật ngữ). Cụm phải đúng như trong sub/text (gồm cả dấu câu dính liền nếu có, vd "viêm,").

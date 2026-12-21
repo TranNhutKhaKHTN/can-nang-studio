@@ -17,6 +17,7 @@ import React from "react";
 import { SANS, kf, useTime } from "./kit";
 import { pop } from "./scene";
 import { ANTON, CC } from "./canvasCard";
+import { NewFoodGlyph, NEW_FOOD_KINDS, type NewFoodKind } from "./foodGlyphs";
 
 const vis = (t: number, at: number, until?: number) => t >= at && (until === undefined || t < until);
 const outK = (t: number, until?: number) => (until === undefined ? 1 : kf(t, [until - 0.2, until], [1, 0]));
@@ -45,7 +46,7 @@ export const WC = {
 };
 
 /** khung chung: căn tâm, pop khi xuất hiện, mờ khi until */
-const Frame: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; children: (t: number) => React.ReactNode }> = ({ x, y, at, until, sc = 1, children }) => {
+export const Frame: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; children: (t: number) => React.ReactNode }> = ({ x, y, at, until, sc = 1, children }) => {
   const t = useTime();
   if (!vis(t, at, until)) return null;
   const s = Math.max(0.85, pop(t, at)) * sc;
@@ -55,7 +56,7 @@ const Frame: React.FC<{ x: number; y: number; at: number; until?: number; sc?: n
 };
 
 /** nhãn gạch nối (toạ độ trong svg, px) */
-const Tag: React.FC<{ t: number; at?: number; x: number; y: number; text: string; color?: string; dark?: boolean; size?: number }> = ({ t, at, x, y, text, color = CC.ink, dark, size = 34 }) => {
+export const Tag: React.FC<{ t: number; at?: number; x: number; y: number; text: string; color?: string; dark?: boolean; size?: number }> = ({ t, at, x, y, text, color = CC.ink, dark, size = 34 }) => {
   if (at !== undefined && t < at) return null;
   const s = at === undefined ? 1 : pop(t, at);
   return (
@@ -1081,7 +1082,7 @@ const fmtN = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d
 const NAMED: Record<string, string> = {
   red: "#e5484d", green: "#22a06b", blue: "#2f6bff", gray: "#9aa0a6", amber: "#e0a92a", purple: "#6a4cf5", teal: "#22b89a", ink: "#151515", orange: "#e8875c",
 };
-const nc = (c?: string, d = "#2f6bff") => (c ? NAMED[c] ?? c : d);
+export const nc = (c?: string, d = "#2f6bff") => (c ? NAMED[c] ?? c : d);
 const pad2 = (n: number) => (n < 10 ? "0" : "") + n;
 
 /** 22. WallClock — đồng hồ treo tường (khung 440x520). hour 0–24 (19.5 = 19:30); spinAt + hourFrom = kim quay tới hour; night = mặt tối + trăng */
@@ -1122,8 +1123,9 @@ export const WallClock: React.FC<{ x: number; y: number; at: number; until?: num
 
 /** 23. FoodItem — món ăn/đồ uống lẻ (khung 300x360). kind: yogurt egg beer water wine fried rice meat cake fish milk chicken salad radish carrot broccoli apple banana bread noodle; off = gạch chéo */
 type FoodKind = "yogurt" | "egg" | "beer" | "water" | "wine" | "fried" | "rice" | "meat" | "cake"
-  | "fish" | "milk" | "chicken" | "salad" | "radish" | "carrot" | "broccoli" | "apple" | "banana" | "bread" | "noodle";
+  | "fish" | "milk" | "chicken" | "salad" | "radish" | "carrot" | "broccoli" | "apple" | "banana" | "bread" | "noodle" | NewFoodKind;
 const FoodGlyph: React.FC<{ kind: FoodKind; t: number }> = ({ kind, t }) => {
+  if ((NEW_FOOD_KINDS as readonly string[]).includes(kind)) return <NewFoodGlyph kind={kind as NewFoodKind} t={t} />;
   switch (kind) {
     case "yogurt":
       return (

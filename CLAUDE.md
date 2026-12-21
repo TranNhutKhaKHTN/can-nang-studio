@@ -18,7 +18,7 @@ Mục tiêu của repo này là **tiết kiệm token**. Claude chỉ viết k�
 
 ## Khi nào mới cần sửa code
 
-- **Cần hình minh họa chưa có:** vẽ component trong `src/lib/weight.tsx`, thêm vào `LIB` trong `src/engine.tsx` và thêm mục vào `studio/catalog.json` (nhớ có `sample`).
+- **Cần hình minh họa chưa có:** vẽ component trong `src/lib/weight.tsx` (hình mới theo nhóm: `src/lib/weight2.tsx`; món ăn lẻ: thêm `case` + tên vào `NEW_FOOD_KINDS` trong `src/lib/foodGlyphs.tsx`), thêm vào `LIB` trong `src/engine.tsx` và thêm mục vào `studio/catalog.json` (nhớ có `sample`).
   Sau đó chạy `npx tsc --noEmit -p .` rồi mở trang Thư viện để xem.
 - **Hiệu ứng dùng một lần:** KHÔNG viết code riêng cho từng tập (bỏ `el`/`dyn`). Hiệu ứng hay thì đưa vào thư viện để các tập sau dùng lại.
 - **Màn mở/kết, giọng, SĐT, nhạc:** sửa `studio/profiles.json`, không sửa code.

@@ -11,6 +11,7 @@ import { SANS, Timeline, kf, useTime } from "./lib/kit";
 import { timing, Sfx, setSoftPop } from "./lib/scene";
 import * as K from "./lib/canvasCard";
 import * as WG from "./lib/weight";
+import * as W2 from "./lib/weight2";
 
 const { CC, ANTON, Pop } = K;
 
@@ -367,6 +368,11 @@ const LIB: Record<string, React.FC<any>> = {
   curve: WG.CompareCurve,
   hand: WG.Hand,
   pose: WG.PoseFig,
+  chat: W2.ChatBubbles,
+  roadmap: W2.Roadmap,
+  nutlabel: W2.NutriLabel,
+  bp: W2.BpMonitor,
+  adphone: W2.AdPhone,
 };
 export const ITEM_TYPES = [...Object.keys(LIB), "wire", "arrow", "cross", "tick", "list", "bar", "blocks", "inflame", "sparkle", "ring"];
 

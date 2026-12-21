@@ -1359,7 +1359,7 @@
       "t": "food",
       "group": "food",
       "name": "Món ăn / đồ uống",
-      "desc": "1 món lẻ (20 loại): sữa chua, trứng, bia, nước lọc, rượu vang, đồ chiên, bát cơm, miếng thịt, bánh ngọt, cá, sữa (hộp), gà (đùi), salad, củ cải, cà rốt, súp lơ xanh, táo, chuối, bánh mì, tô mì/phở; off = gạch chéo",
+      "desc": "1 món lẻ (50 loại). Cũ: sữa chua, trứng, bia, nước lọc, rượu vang, đồ chiên, bát cơm, miếng thịt, bánh ngọt, cá, sữa (hộp), gà (đùi), salad, củ cải, cà rốt, súp lơ xanh, táo, chuối, bánh mì, tô mì/phở. Mới: oat=yến mạch (bát); brownrice=cơm gạo lứt (hạt nâu, khác \"rice\" là cơm trắng); bean=đậu (quả đậu xanh); tofu=đậu hũ; potato=khoai tây; sweetpotato=khoai lang; corn=bắp ngô; tomato=cà chua; cucumber=dưa leo; pumpkin=bí đỏ; mushroom=nấm; orange=cam; grape=nho; avocado=bơ; watermelon=dưa hấu; shrimp=tôm; nuts=hạt dinh dưỡng (bát); sausage=giò/chả; banhchung=bánh chưng; springroll=nem rán; jam=mứt Tết (khay); seeds=hạt dưa (bát); juice=nước ép (chai); soda=nước ngọt có ga (lon); coffee=cà phê; chocolate=sô-cô-la; icecream=kem; shake=ly lắc thay thế bữa ăn; granola=granola (hũ); soup=súp. off = gạch chéo",
       "params": {
         "kind": {
           "type": "enum",
@@ -1384,7 +1384,37 @@
             "apple",
             "banana",
             "bread",
-            "noodle"
+            "noodle",
+            "oat",
+            "bean",
+            "tofu",
+            "potato",
+            "sweetpotato",
+            "corn",
+            "tomato",
+            "cucumber",
+            "pumpkin",
+            "mushroom",
+            "orange",
+            "grape",
+            "avocado",
+            "watermelon",
+            "shrimp",
+            "nuts",
+            "sausage",
+            "banhchung",
+            "springroll",
+            "jam",
+            "seeds",
+            "juice",
+            "soda",
+            "coffee",
+            "chocolate",
+            "icecream",
+            "shake",
+            "granola",
+            "soup",
+            "brownrice"
           ]
         },
         "label": {
@@ -1543,6 +1573,223 @@
       "sample": {
         "kind": "palm",
         "label": "1 LÒNG BÀN TAY"
+      }
+    },
+    {
+      "t": "chat",
+      "group": "text",
+      "name": "Khung chat / inbox",
+      "desc": "các tin nhắn qua lại hiện dần theo p: 'them' = người hỏi (trái, trắng), 'me' = trả lời (phải, xanh). Dùng cho tập hỏi đáp, câu chuyện khách hàng, mời nhắn tin",
+      "params": {
+        "msgs": {
+          "type": "list",
+          "desc": "[[\"them\",\"Em ăn tối muộn được không?\"],[\"me\",\"Được, chọn món nhẹ.\"]] (mỗi tin ≤ 40 ký tự, 2–4 tin)"
+        },
+        "title": {
+          "type": "string"
+        },
+        "p": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "anim": true,
+          "desc": "tiến độ hiện dần 0→1"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "title": "HỎI ĐÁP",
+        "msgs": [
+          [
+            "them",
+            "Ăn tối muộn có sao không ạ?"
+          ],
+          [
+            "me",
+            "Không sao, quan trọng là ăn gì."
+          ]
+        ]
+      }
+    },
+    {
+      "t": "roadmap",
+      "group": "text",
+      "name": "Lộ trình theo mốc",
+      "desc": "các mốc nối nhau (tuần 1, 2, 3… hoặc ngày 1–7) sáng dần theo p; mỗi mốc 'Tiêu đề|Nội dung'. Dùng cho lộ trình 4 tuần, reset 7 ngày, 5 việc trước Tết",
+      "params": {
+        "steps": {
+          "type": "list",
+          "desc": "[\"Tuần 1|Bữa sáng có đạm\",\"Tuần 2|Bớt đồ uống ngọt\"] (3–5 mốc, nội dung ≤ 22 ký tự)"
+        },
+        "title": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color"
+        },
+        "p": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "anim": true,
+          "desc": "tiến độ hiện dần 0→1"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "steps": [
+          "Tuần 1|Bữa sáng có đạm",
+          "Tuần 2|Bớt đồ uống ngọt",
+          "Tuần 3|Thêm 2.000 bước"
+        ]
+      }
+    },
+    {
+      "t": "nutlabel",
+      "group": "measure",
+      "name": "Nhãn dinh dưỡng",
+      "desc": "nhãn thành phần trên bao bì, các dòng hiện dần theo p, hl = số thứ tự dòng (từ 0) tô đỏ. Dùng cho tập đường ẩn trong đồ 'healthy', cách đọc nhãn",
+      "params": {
+        "rows": {
+          "type": "list",
+          "desc": "[[\"Năng lượng\",\"150 kcal\"],[\"Đường\",\"18 g\"]] (3–5 dòng)"
+        },
+        "hl": {
+          "type": "number",
+          "min": 0,
+          "max": 9,
+          "desc": "dòng tô đỏ (0 = dòng đầu)"
+        },
+        "title": {
+          "type": "string"
+        },
+        "serving": {
+          "type": "string",
+          "desc": "dòng phụ, vd 'Mỗi hũ 100 g'"
+        },
+        "p": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "anim": true,
+          "desc": "tiến độ hiện dần 0→1"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "rows": [
+          [
+            "Năng lượng",
+            "150 kcal"
+          ],
+          [
+            "Chất đạm",
+            "5 g"
+          ],
+          [
+            "Đường",
+            "18 g"
+          ],
+          [
+            "Chất béo",
+            "6 g"
+          ]
+        ],
+        "hl": 2
+      }
+    },
+    {
+      "t": "bp",
+      "group": "measure",
+      "name": "Máy đo huyết áp",
+      "desc": "máy đo có số tâm thu/tâm trương chạy lên, màu số đổi theo mức (xanh bình thường, vàng cao nhẹ, đỏ cao), tim đập. Tập có chỉ số bệnh phải kèm câu khuyên gặp bác sĩ",
+      "params": {
+        "sys": {
+          "type": "number",
+          "required": true,
+          "min": 60,
+          "max": 220,
+          "desc": "tâm thu (số trên)"
+        },
+        "dia": {
+          "type": "number",
+          "required": true,
+          "min": 40,
+          "max": 140,
+          "desc": "tâm trương (số dưới)"
+        },
+        "sysFrom": {
+          "type": "number",
+          "default": 0,
+          "desc": "số bắt đầu chạy"
+        },
+        "diaFrom": {
+          "type": "number",
+          "default": 0
+        },
+        "countAt": {
+          "type": "time",
+          "desc": "lúc số bắt đầu chạy"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "sys": 128,
+        "dia": 84,
+        "label": "HUYẾT ÁP"
+      }
+    },
+    {
+      "t": "adphone",
+      "group": "mark",
+      "name": "Điện thoại quảng cáo + dấu hiệu cảnh giác",
+      "desc": "điện thoại hiện banner quảng cáo giả, các dấu hiệu đáng ngờ bật đỏ dần theo p. Dùng cho tập nhận ra quảng cáo giảm cân thần tốc. Headline là ví dụ phản diện, không phải lời hứa của series",
+      "params": {
+        "headline": {
+          "type": "string",
+          "desc": "banner quảng cáo giả, ≤ 20 ký tự"
+        },
+        "flags": {
+          "type": "list",
+          "desc": "[\"Cam kết số kg\",\"Giả danh bác sĩ\"] (2–3 dấu hiệu, ≤ 22 ký tự)"
+        },
+        "p": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "anim": true,
+          "desc": "tiến độ hiện dần 0→1"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "headline": "GIẢM NHANH!",
+        "flags": [
+          "Cam kết số kg",
+          "Giả danh bác sĩ"
+        ]
       }
     }
   ]
