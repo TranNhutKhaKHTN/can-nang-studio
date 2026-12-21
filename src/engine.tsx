@@ -141,7 +141,7 @@ const prepare = (tl: Timeline, cfg: VideoCfg, brand: BrandBody) => {
     for (const raw of sc.items ?? []) {
       const it: Item = { ...raw };
       for (const k of Object.keys(it)) if (COLOR_KEYS.has(k)) it[k] = col(it[k]);
-      if (it.t === "body" && it.mascot !== false && brand.mascot) {
+      if ((it.t === "body" || it.t === "pose") && it.mascot !== false && brand.mascot) {
         for (const [k, v] of Object.entries(brand.mascot)) if (it[k] === undefined) it[k] = v;
       }
       delete it.mascot;
@@ -319,7 +319,8 @@ const dynProps = (it: Item, p: Place, c: Ctx) => {
   for (const [k, v] of Object.entries(it.times ?? {})) out[k] = p.first ? -1 : c.S(v as At);
   for (const [k, v] of Object.entries(it.anim ?? {})) {
     const [a, b, v0, v1] = v as [At, At, number, number];
-    out[k] = c.thumb ? v1 : kf(c.t, [c.S(a), c.S(b)], [v0, v1]);
+    const ta = c.S(a), tb = Math.max(c.S(b), ta + 0.05);
+    out[k] = c.thumb ? v1 : kf(c.t, [ta, tb], [v0, v1]);
   }
   for (const [k, list] of Object.entries(it.set ?? {})) {
     const arr = list as [At, any][];
@@ -359,6 +360,13 @@ const LIB: Record<string, React.FC<any>> = {
   oil: WG.OilSpoon,
   checkup: WG.Checkup,
   steps: WG.StepsPhone,
+  clock: WG.WallClock,
+  food: WG.FoodItem,
+  fridge: WG.Fridge,
+  calendar: WG.PartyCalendar,
+  curve: WG.CompareCurve,
+  hand: WG.Hand,
+  pose: WG.PoseFig,
 };
 export const ITEM_TYPES = [...Object.keys(LIB), "wire", "arrow", "cross", "tick", "list", "bar", "blocks", "inflame", "sparkle", "ring"];
 

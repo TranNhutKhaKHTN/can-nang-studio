@@ -336,6 +336,16 @@ def validate(cfg, profile=None):
 
     check_meta(cfg.get("meta"), R, prof)
     check_law(cfg, R)
+    # ảnh bìa đa dạng: không trùng tổ hợp hình + bố cục với các tập gần đây
+    parts, side = opening_sig(cfg)
+    if parts and not any(p_.startswith("pose") for p_ in parts) and "body" in parts:
+        R.w("scenes[0]", "ảnh bìa dùng \"body\" đứng: cân nhắc \"pose\" đúng hành động của chủ đề cho đa dạng")
+    for ep_, slug_, parts_, side_ in recent_openings(profile, n=4):
+        if ep_ == cfg.get("ep"):
+            continue
+        if parts_ == parts and side_ == side:
+            R.w("scenes[0]", f"ảnh bìa giống hệt tập {ep_} ({' + '.join(parts)}, nhân vật {side or '-'}): đổi hình chính hoặc bố cục")
+            break
     return R
 
 
@@ -447,8 +457,53 @@ def items_doc():
 def episode_doc(ep_row):
     if not ep_row:
         return "(không gắn tập trong kế hoạch)"
-    keys = [("ep", "Tập"), ("title", "Chủ đề"), ("hook", "Hook gợi ý"), ("shapes", "Hình chính gợi ý"), ("origin", "Dẫn chứng gợi ý (chỉ dùng nếu kể được bằng 1 câu đời thường; tên/năm chỉ ghi ở note)"), ("ending", "Kiểu kết"), ("notes", "Ghi chú")]
+    keys = [("ep", "Tập"), ("title", "Chủ đề"), ("hook", "Hook gợi ý"), ("shapes", "Hình chính gợi ý"), ("origin", "Dẫn chứng gợi ý (chỉ dùng nếu kể được bằng 1 câu đời thường; tên/năm chỉ ghi ở note)"), ("ending", "Lời kêu gọi cuối (beat ask)"), ("outline", "Dàn ý chính (bám theo thứ tự này)"), ("audience", "Nhóm khách (nói đúng đời sống của họ)"), ("funnel", "Phễu"), ("leadTo", "Dẫn về"), ("date", "Ngày đăng"), ("next", "Tập sau (beat cuối \"next\": 1 câu nhá hàng bỏ lửng chủ đề này, chip \"TẬP SAU: …\")"), ("notes", "Ghi chú")]
     return "\n".join(f"- {n}: {ep_row[k]}" for k, n in keys if ep_row.get(k) not in (None, ""))
+
+
+
+# ------------------------------------------------------------------ ảnh bìa đa dạng
+def opening_sig(cfg):
+    """chữ ký ảnh bìa: các hình chính (bỏ chip/txt/mũi tên) + vị trí nhân vật"""
+    sc = (cfg.get("scenes") or [{}])[0]
+    parts, side = [], ""
+    for it in sc.get("items", []):
+        t = it.get("t")
+        if t in ("chip", "txt", "arrow", "wire", "cross", "tick", "sparkle", "ring", "inflame"):
+            continue
+        name = t + (":" + str(it.get("act") or it.get("kind") or "") if (it.get("act") or it.get("kind")) else "")
+        parts.append(name)
+        if t in ("body", "pose") and not side:
+            x = it.get("x", 500)
+            side = "trái" if x < 400 else ("phải" if x > 600 else "giữa")
+    return tuple(sorted(parts)), side
+
+
+def recent_openings(profile_id, exclude_slug=None, n=6):
+    """ảnh bìa các tập đã có của hồ sơ (mới nhất trước)"""
+    d = os.path.join(ROOT, "projects")
+    rows = []
+    for s in os.listdir(d) if os.path.isdir(d) else []:
+        f = os.path.join(d, s, "project.json")
+        if s.startswith("_") or s == exclude_slug or not os.path.exists(f):
+            continue
+        try:
+            p = json.load(open(f, encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if profile_id and p.get("profile") != profile_id:
+            continue
+        parts, side = opening_sig(p.get("cfg") or {})
+        rows.append((p.get("ep") or 0, s, parts, side))
+    rows.sort(key=lambda r: -r[0])
+    return rows[:n]
+
+
+def openings_doc(profile_id):
+    rows = recent_openings(profile_id)
+    if not rows:
+        return "- (chưa có tập nào)"
+    return "\n".join(f"- Tập {ep}: {' + '.join(parts) or '(không hình)'}, nhân vật {side or 'không có'}" for ep, _, parts, side in rows)
 
 
 def build_prompt(profile_id, content, ep_row=None):
@@ -475,6 +530,7 @@ def build_prompt(profile_id, content, ep_row=None):
         "{{EP}}": str(ep_row["ep"]) if ep_row and ep_row.get("ep") is not None else "số tập",
         "{{EXAMPLE}}": example,
         "{{CONTENT}}": content,
+        "{{RECENT_OPENINGS}}": openings_doc(profile_id),
     }
     for k, v in rep.items():
         tpl = tpl.replace(k, v)

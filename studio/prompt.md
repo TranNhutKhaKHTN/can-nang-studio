@@ -70,7 +70,14 @@ Một video chỉ có MỘT ý chính, thừa ý thì bỏ.
 - Tập về bệnh / chỉ số máu: thêm câu khuyên gặp bác sĩ.
 
 ## 3. Hình (scenes)
-Mỗi cảnh bắt đầu ở 1 beat ("at": "<id beat>"), camera tự lia sang cảnh mới. Cảnh đầu PHẢI bắt đầu ở beat đầu; khung hình đầu tiên của cảnh đầu là ẢNH BÌA (mọi phần tử cảnh đầu hiện sẵn) → cảnh đầu phải có linh vật "body" + 1–2 chip gây tò mò.
+Mỗi cảnh bắt đầu ở 1 beat ("at": "<id beat>"), camera tự lia sang cảnh mới. Cảnh đầu PHẢI bắt đầu ở beat đầu; khung hình đầu tiên của cảnh đầu là ẢNH BÌA (mọi phần tử cảnh đầu hiện sẵn) → cảnh đầu phải có linh vật ("pose" hoặc "body") + 1–2 chip gây tò mò.
+ẢNH BÌA PHẢI ĐA DẠNG, không tập nào giống tập nào:
+- Ưu tiên "pose" đúng hành động của chủ đề (dân văn phòng → desk, ăn uống → eat, mẹ sau sinh → baby, vận động → run/walk/pickleball, ngủ → sleep…). Chỉ dùng "body" đứng thẳng khi chủ đề là chính cơ thể (vòng eo, cân nặng, nhìn xuyên).
+- Đổi bố cục so với các tập gần đây: nhân vật trái / phải / giữa to (cận cảnh sc 1.3–1.5) / nhỏ cạnh 1 hình lớn; hình chính có thể là đồ vật (đĩa ăn, cân, đồng hồ, lịch, tủ lạnh…) to giữa khung.
+- Đổi màu và vị trí chip (trên, dưới, cạnh nhân vật), đổi biểu cảm (surprised, worried, tired, think, happy).
+- Chừa góc dưới phải (x > 600, y > 700) cho nhãn "TẬP N" của ảnh bìa: không đặt chip chữ ở đó.
+Ảnh bìa các tập gần đây (KHÔNG lặp lại tổ hợp hình + bố cục này):
+{{RECENT_OPENINGS}}
 Đổi cảnh hoặc thêm phần tử mới mỗi 3–5 giây. Mỗi cảnh 1–5 phần tử.
 
 Ô vẽ mỗi cảnh: rộng 1000, cao 922, tâm (500, 461). Vùng an toàn y 100–880.

@@ -171,7 +171,8 @@ def best_take(line, cfg, speed, cache):
         if lm:
             r -= 0.3
         hw = words(heard)
-        if cfg.get("lead_in") and hw and hw[0] in ("ừm", "ừ", "um", "ờm", "hừm", "ơ", "ừn", "ưm"):
+        tw = {fold(NUMW.get(x, x)) for x in words(text) + words(line.get("sub", ""))}
+        if cfg.get("lead_in") and hw and (hw[0] in ("ừm", "ừ", "um", "ờm", "hừm", "ơ", "ừn", "ưm") or fold(NUMW.get(hw[0], hw[0])) not in tw):
             r -= 0.3  # lộ tiếng đệm
             miss = ["(lộ tiếng đệm)"] + miss
         if best is None or r > best[0]:

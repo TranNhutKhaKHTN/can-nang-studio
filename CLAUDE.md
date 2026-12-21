@@ -9,6 +9,7 @@ Mục tiêu của repo này là **tiết kiệm token**. Claude chỉ viết k�
 2. Chạy `python3 studio/server.py prompt --profile <hồ sơ> --ep N` để lấy prompt chuẩn: luật nội dung, thư viện hình, định dạng và ví dụ tập 05.
    **Không đọc** `src/` hay `studio/*.py` để viết kịch bản. Prompt đã có đủ thông tin.
 3. Viết `projects/_inbox/tap-NN.json` theo prompt. Dùng skill `kich-ban-reels-suc-khoe-can-nang` nếu cần.
+3b. **Viết xong config là PHẢI nhập vào UI** (không để nằm trong `_inbox`): `python3 studio/server.py import projects/_inbox/tap-NN.json --profile <hồ sơ> --ep N` (chỉ tạo dự án, không đọc giọng, không render) để người dùng thấy ở mục Dự án và bấm làm hàng loạt. Chạy sau khi `check` hết `✗ LỖI`/`⚠ LUẬT`. Import 1 lần/tập (chạy lại tạo dự án đuôi `-2`).
 4. `python3 studio/server.py check projects/_inbox/tap-NN.json --profile <hồ sơ>`: sửa đến khi không còn `✗ LỖI` và `⚠ LUẬT`.
 5. `caffeinate -i python3 studio/server.py make projects/_inbox/tap-NN.json --profile <hồ sơ> --ep N`: lệnh này đọc giọng và render ra `out/<slug>.mp4`.
 6. `python3 studio/server.py publish <slug> --ep N`: hard link vào `../motion-video/upload/<series>/NN-<slug>.mp4`, ghi `videos.json` (dùng `meta` trong JSON) rồi chạy `series_check`. Lệnh phải ra `✓`.

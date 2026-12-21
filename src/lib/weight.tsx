@@ -1074,3 +1074,903 @@ export const StepsPhone: React.FC<{ x: number; y: number; at: number; until?: nu
   </Frame>
 );
 const fmtN = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+// =====================================================================
+// BỘ 3 (2026-12-21): WallClock, FoodItem, Fridge, PartyCalendar, CompareCurve, Hand
+// =====================================================================
+const NAMED: Record<string, string> = {
+  red: "#e5484d", green: "#22a06b", blue: "#2f6bff", gray: "#9aa0a6", amber: "#e0a92a", purple: "#6a4cf5", teal: "#22b89a", ink: "#151515", orange: "#e8875c",
+};
+const nc = (c?: string, d = "#2f6bff") => (c ? NAMED[c] ?? c : d);
+const pad2 = (n: number) => (n < 10 ? "0" : "") + n;
+
+/** 22. WallClock — đồng hồ treo tường (khung 440x520). hour 0–24 (19.5 = 19:30); spinAt + hourFrom = kim quay tới hour; night = mặt tối + trăng */
+export const WallClock: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; hour?: number; hourFrom?: number; spinAt?: number; night?: boolean; label?: string; color?: string }> = ({
+  x, y, at, until, sc, hour = 19, hourFrom, spinAt, night, label, color,
+}) => (
+  <Frame x={x} y={y} at={at} until={until} sc={sc}>
+    {(t) => {
+      const h = spinAt !== undefined && hourFrom !== undefined ? kf(t, [spinAt, spinAt + 1.4], [hourFrom, hour]) : hour;
+      const dark = night ?? (h >= 18 || h < 6);
+      const R = 180;
+      const ha = ((h % 12) / 12) * 360, ma = ((h % 1) * 360);
+      const hh = Math.floor(h + 1e-6) % 24, mm = Math.round(((h % 1) * 60)) % 60;
+      const face = dark ? "#1f2a4d" : "#fff", ink = dark ? "#fff" : CC.ink;
+      return (
+        <div style={{ position: "relative", width: 440, height: 520 }}>
+          <svg width={440} height={440} viewBox="-220 -220 440 440" style={{ overflow: "visible" }}>
+            <circle cx={6} cy={10} r={R + 22} fill="rgba(0,0,0,0.12)" />
+            <circle cx={0} cy={0} r={R + 22} fill={nc(color, dark ? "#4b5cc4" : "#2f6bff")} />
+            <circle cx={0} cy={0} r={R} fill={face} />
+            {[...Array(12)].map((_, i) => {
+              const a = (i / 12) * Math.PI * 2, big = i % 3 === 0;
+              return <line key={i} x1={Math.sin(a) * (R - (big ? 34 : 22))} y1={-Math.cos(a) * (R - (big ? 34 : 22))} x2={Math.sin(a) * (R - 10)} y2={-Math.cos(a) * (R - 10)} stroke={ink} strokeWidth={big ? 9 : 5} strokeLinecap="round" />;
+            })}
+            {dark ? <path transform="translate(-6 -92) scale(0.55)" d="M-10,-70 A60,60 0 1 0 40,20 A48,48 0 1 1 -10,-70 Z" fill="#ffd84a" /> : null}
+            <line x1={0} y1={0} x2={Math.sin((ha * Math.PI) / 180) * 96} y2={-Math.cos((ha * Math.PI) / 180) * 96} stroke={ink} strokeWidth={16} strokeLinecap="round" />
+            <line x1={0} y1={0} x2={Math.sin((ma * Math.PI) / 180) * 140} y2={-Math.cos((ma * Math.PI) / 180) * 140} stroke={WC.obese} strokeWidth={9} strokeLinecap="round" />
+            <circle cx={0} cy={0} r={14} fill={ink} />
+          </svg>
+          <div style={{ position: "absolute", left: 220, top: 482, transform: "translate(-50%,-50%)", fontFamily: ANTON, fontSize: 46, color: "#fff", background: dark ? "#1f2a4d" : CC.ink, padding: "2px 22px 6px", borderRadius: 12, whiteSpace: "nowrap" }}>
+            {label ?? `${pad2(hh)}:${pad2(mm)}`}
+          </div>
+        </div>
+      );
+    }}
+  </Frame>
+);
+
+/** 23. FoodItem — món ăn/đồ uống lẻ (khung 300x360). kind: yogurt egg beer water wine fried rice meat cake fish milk chicken salad radish carrot broccoli apple banana bread noodle; off = gạch chéo */
+type FoodKind = "yogurt" | "egg" | "beer" | "water" | "wine" | "fried" | "rice" | "meat" | "cake"
+  | "fish" | "milk" | "chicken" | "salad" | "radish" | "carrot" | "broccoli" | "apple" | "banana" | "bread" | "noodle";
+const FoodGlyph: React.FC<{ kind: FoodKind; t: number }> = ({ kind, t }) => {
+  switch (kind) {
+    case "yogurt":
+      return (
+        <g>
+          <path d="M-80,-60 H80 L62,96 H-62 Z" fill="#fff" stroke={CC.ink} strokeWidth={7} strokeLinejoin="round" />
+          <path d="M-74,-8 H74 L68,44 H-68 Z" fill="#7cc4f5" />
+          <text x={0} y={30} textAnchor="middle" fontFamily="Anton" fontSize={34} fill="#fff">YOGURT</text>
+          <rect x={-92} y={-82} width={184} height={26} rx={8} fill="#cfd6e0" stroke={CC.ink} strokeWidth={6} />
+        </g>
+      );
+    case "egg":
+      return (
+        <g>
+          <ellipse cx={0} cy={86} rx={100} ry={16} fill="rgba(0,0,0,0.1)" />
+          <path d="M0,-100 C62,-100 92,-10 92,30 C92,80 50,100 0,100 C-50,100 -92,80 -92,30 C-92,-10 -62,-100 0,-100 Z" fill="#fff" stroke="#e2ddd2" strokeWidth={6} />
+          <circle cx={0} cy={30} r={46} fill="#ffc531" stroke="#f0a91c" strokeWidth={5} />
+          <ellipse cx={-14} cy={16} rx={12} ry={8} fill="#ffe08a" />
+        </g>
+      );
+    case "beer":
+      return (
+        <g>
+          <path d="M60,-40 H96 A26,26 0 0 1 96,40 H60" fill="none" stroke={CC.ink} strokeWidth={14} />
+          <rect x={-70} y={-70} width={140} height={170} rx={14} fill="#f6b73c" stroke={CC.ink} strokeWidth={7} />
+          {[...Array(5)].map((_, i) => <circle key={i} cx={-40 + (i % 3) * 36} cy={80 - ((t * 60 + i * 37) % 130)} r={6} fill="#fff3c9" opacity={0.8} />)}
+          {[-56, -22, 14, 48].map((cx, i) => <circle key={i} cx={cx} cy={-74 - (i % 2) * 8} r={30} fill="#fff" stroke="#e8e3d8" strokeWidth={4} />)}
+        </g>
+      );
+    case "water":
+      return (
+        <g>
+          <path d="M-66,-96 H66 L52,100 H-52 Z" fill="#eaf6ff" stroke={CC.ink} strokeWidth={7} strokeLinejoin="round" />
+          <path d={`M-60,${-30 + 4 * Math.sin(t * 4)} Q-20,${-42 + 4 * Math.sin(t * 4)} 20,${-30} T60,-30 L52,96 H-52 Z`} fill="#4fa8f0" opacity={0.85} />
+          <rect x={-40} y={-10} width={12} height={70} rx={6} fill="#fff" opacity={0.6} />
+        </g>
+      );
+    case "wine":
+      return (
+        <g>
+          <path d="M-70,-100 H70 C70,-20 40,10 0,10 C-40,10 -70,-20 -70,-100 Z" fill="#fff" stroke={CC.ink} strokeWidth={7} />
+          <path d="M-66,-50 H66 C60,-6 34,6 0,6 C-34,6 -60,-6 -66,-50 Z" fill="#b3123a" />
+          <rect x={-7} y={8} width={14} height={76} fill={CC.ink} />
+          <ellipse cx={0} cy={90} rx={56} ry={12} fill={CC.ink} />
+        </g>
+      );
+    case "fried":
+      return (
+        <g>
+          <ellipse cx={0} cy={50} rx={130} ry={46} fill="#fff" stroke="#e2e2de" strokeWidth={6} />
+          {[[-50, 10, -20], [30, 0, 25], [-5, 30, 5]].map(([cx, cy, r], i) => (
+            <g key={i} transform={`translate(${cx} ${cy}) rotate(${r})`}>
+              <rect x={-8} y={-70} width={16} height={46} rx={8} fill="#f4ead8" stroke="#d8c7a8" strokeWidth={3} />
+              <ellipse cx={0} cy={0} rx={44} ry={36} fill="#c8792e" stroke="#9b5418" strokeWidth={5} />
+              <circle cx={-12} cy={-8} r={5} fill="#e9a65a" /><circle cx={14} cy={6} r={4} fill="#e9a65a" />
+            </g>
+          ))}
+          {[[70, 20], [86, 34], [100, 14]].map(([fx, fy], i) => <rect key={i} x={fx} y={fy - 40} width={12} height={60} rx={4} fill="#f2c45a" stroke="#d9a228" strokeWidth={3} transform={`rotate(${i * 12 - 10} ${fx} ${fy})`} />)}
+        </g>
+      );
+    case "rice":
+      return (
+        <g>
+          <path d="M-96,-10 C-80,-90 80,-90 96,-10 Z" fill="#fff" stroke="#e2ddd2" strokeWidth={5} />
+          {[...Array(14)].map((_, i) => <ellipse key={i} cx={-70 + (i % 7) * 23} cy={-24 - Math.floor(i / 7) * 22 - (i % 7 === 3 ? 10 : 0)} rx={7} ry={4} fill="#efe9dc" />)}
+          <path d="M-110,-10 H110 C104,60 60,90 0,90 C-60,90 -104,60 -110,-10 Z" fill="#2f6bff" stroke={CC.ink} strokeWidth={6} />
+          <path d="M-90,30 H90" stroke="#fff" strokeWidth={6} strokeDasharray="14 10" />
+        </g>
+      );
+    case "meat":
+      return (
+        <g>
+          <ellipse cx={0} cy={66} rx={120} ry={20} fill="rgba(0,0,0,0.1)" />
+          <path d="M-110,10 C-110,-50 -40,-74 30,-64 C100,-54 120,-10 108,30 C96,70 30,80 -30,74 C-90,68 -110,50 -110,10 Z" fill="#e8875c" stroke="#b9572e" strokeWidth={6} />
+          {[-60, -20, 20, 60].map((gx) => <line key={gx} x1={gx - 20} y1={-40} x2={gx + 20} y2={50} stroke="#9b4420" strokeWidth={9} strokeLinecap="round" opacity={0.7} />)}
+        </g>
+      );
+    case "fish":
+      return (
+        <g>
+          <ellipse cx={0} cy={86} rx={110} ry={14} fill="rgba(0,0,0,0.1)" />
+          <path d="M-100,10 C-60,-60 40,-60 70,10 C40,80 -60,80 -100,10 Z" fill="#6fb3e8" stroke={CC.ink} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M70,10 L116,-34 L116,54 Z" fill="#4a93d1" stroke={CC.ink} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-20,-44 Q0,-76 30,-40 Z" fill="#4a93d1" stroke={CC.ink} strokeWidth={5} strokeLinejoin="round" />
+          {[-30, 0, 30].map((fx) => <path key={fx} d={`M${fx},-10 q12,14 0,32`} fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.7} />)}
+          <circle cx={-66} cy={4} r={9} fill="#fff" stroke={CC.ink} strokeWidth={4} /><circle cx={-64} cy={4} r={4} fill={CC.ink} />
+        </g>
+      );
+    case "milk":
+      return (
+        <g>
+          <path d="M-60,-40 L0,-96 L60,-40 V100 H-60 Z" fill="#fff" stroke={CC.ink} strokeWidth={7} strokeLinejoin="round" />
+          <path d="M-60,-40 H60" stroke={CC.ink} strokeWidth={7} />
+          <rect x={-60} y={10} width={120} height={64} fill="#4fa8f0" />
+          <text x={0} y={56} textAnchor="middle" fontFamily="Anton" fontSize={36} fill="#fff">SỮA</text>
+          <circle cx={0} cy={-18} r={14} fill="#4fa8f0" opacity={0.35} />
+        </g>
+      );
+    case "chicken":
+      return (
+        <g>
+          <ellipse cx={0} cy={92} rx={100} ry={12} fill="rgba(0,0,0,0.1)" />
+          <rect x={52} y={-6} width={22} height={80} rx={10} transform="rotate(-38 52 -6)" fill="#f4ead8" stroke="#d8c7a8" strokeWidth={5} />
+          <circle cx={92} cy={74} r={14} fill="#f4ead8" stroke="#d8c7a8" strokeWidth={5} />
+          <path d="M-96,0 C-96,-70 20,-84 60,-34 C92,6 40,70 -20,70 C-70,70 -96,44 -96,0 Z" fill="#d98a3a" stroke="#a85f1c" strokeWidth={6} />
+          {[[-40, -20], [0, 10], [-50, 30], [20, -30]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={6} fill="#efb868" />)}
+        </g>
+      );
+    case "salad":
+      return (
+        <g>
+          {[[-50, -30, -20, "#5cbd5a"], [0, -50, 0, "#7bd16b"], [50, -30, 22, "#4aa84a"], [-20, -10, 10, "#8fdc78"]].map(([cx, cy, r, c], i) => (
+            <path key={i} transform={`translate(${cx} ${cy}) rotate(${r})`} d="M0,-46 C40,-46 52,0 30,28 C10,50 -30,40 -42,10 C-54,-20 -30,-46 0,-46 Z" fill={c as string} stroke="#2f7d32" strokeWidth={5} />
+          ))}
+          <circle cx={-30} cy={10} r={16} fill="#ff6a5a" stroke="#c63d2d" strokeWidth={4} /><circle cx={36} cy={8} r={14} fill="#ff6a5a" stroke="#c63d2d" strokeWidth={4} />
+          <path d="M-110,20 H110 C104,80 60,104 0,104 C-60,104 -104,80 -110,20 Z" fill="#fff" stroke={CC.ink} strokeWidth={6} />
+        </g>
+      );
+    case "radish":
+      return (
+        <g>
+          {[-34, 0, 34].map((a, i) => <path key={i} transform={`rotate(${a} 0 -50)`} d="M0,-50 C-26,-84 -18,-122 0,-130 C18,-122 26,-84 0,-50 Z" fill="#4aa84a" stroke="#2f7d32" strokeWidth={5} />)}
+          <path d="M-54,-50 C-60,0 -30,56 0,104 C30,56 60,0 54,-50 Z" fill="#fff" stroke="#d6d9de" strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-30,-30 C-34,10 -12,40 0,60" fill="none" stroke="#eceff3" strokeWidth={6} strokeLinecap="round" />
+        </g>
+      );
+    case "carrot":
+      return (
+        <g>
+          {[-28, 0, 28].map((a, i) => <path key={i} transform={`rotate(${a} -70 -60)`} d="M-70,-60 C-90,-96 -76,-124 -64,-130 C-52,-118 -50,-90 -70,-60 Z" fill="#4aa84a" stroke="#2f7d32" strokeWidth={5} />)}
+          <path d="M-96,-70 C-60,-100 -24,-60 20,-10 C60,34 100,80 116,104 C70,104 -10,70 -60,10 C-90,-20 -110,-50 -96,-70 Z" fill="#ff8a2a" stroke="#c9601a" strokeWidth={6} strokeLinejoin="round" />
+          {[[-50, -40, -20], [-10, -10, -10], [30, 24, 0]].map(([cx, cy, w], i) => <path key={i} d={`M${cx},${cy} l${24 + w},${12}`} stroke="#c9601a" strokeWidth={5} strokeLinecap="round" />)}
+        </g>
+      );
+    case "broccoli":
+      return (
+        <g>
+          <path d="M-26,40 L-18,104 H18 L26,40 Z" fill="#8fdc78" stroke="#2f7d32" strokeWidth={6} strokeLinejoin="round" />
+          {[[-56, -10, 46], [0, -44, 56], [56, -10, 46], [-26, 20, 40], [28, 20, 40]].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill="#3fa24a" stroke="#2f7d32" strokeWidth={5} />)}
+          {[[-50, -20], [10, -56], [58, -14], [-20, 14], [30, 18]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={7} fill="#6fcf68" />)}
+        </g>
+      );
+    case "apple":
+      return (
+        <g>
+          <path d="M0,-60 C-50,-96 -110,-50 -96,20 C-84,80 -40,104 0,90 C40,104 84,80 96,20 C110,-50 50,-96 0,-60 Z" fill="#ef3e3e" stroke="#a82222" strokeWidth={6} />
+          <path d="M0,-60 Q4,-100 24,-112" fill="none" stroke="#6b4423" strokeWidth={9} strokeLinecap="round" />
+          <path d="M8,-92 C30,-124 64,-110 66,-100 C46,-78 20,-80 8,-92 Z" fill="#5cbd5a" stroke="#2f7d32" strokeWidth={5} />
+          <ellipse cx={-48} cy={-14} rx={12} ry={24} transform="rotate(18 -48 -14)" fill="#fff" opacity={0.4} />
+        </g>
+      );
+    case "banana":
+      return (
+        <g>
+          <path d="M-100,-60 C-90,40 0,100 100,60 C92,86 20,130 -60,84 C-110,50 -122,-20 -100,-60 Z" fill="#ffd84a" stroke="#c9a21a" strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-100,-60 L-90,-100 L-72,-96 L-76,-54 Z" fill="#8a6a2a" stroke="#5f4817" strokeWidth={4} strokeLinejoin="round" />
+          <path d="M-70,-10 C-58,40 -10,70 50,70" fill="none" stroke="#f3bc1c" strokeWidth={6} strokeLinecap="round" />
+          <circle cx={100} cy={60} r={7} fill="#5f4817" />
+        </g>
+      );
+    case "bread":
+      return (
+        <g>
+          <ellipse cx={0} cy={80} rx={110} ry={12} fill="rgba(0,0,0,0.1)" />
+          <path d="M-96,56 C-120,-10 -90,-70 -20,-70 H20 C90,-70 120,-10 96,56 C92,84 -92,84 -96,56 Z" fill="#e6a65a" stroke="#a8691f" strokeWidth={6} strokeLinejoin="round" />
+          {[-44, 0, 44].map((cx) => <path key={cx} d={`M${cx - 14},-30 L${cx + 14},20`} stroke="#fbe0a8" strokeWidth={11} strokeLinecap="round" />)}
+        </g>
+      );
+    case "noodle":
+      return (
+        <g>
+          {[-40, 0, 40].map((cx, i) => <path key={i} d={`M${cx},-20 C${cx - 20},-60 ${cx + 20},-80 ${cx},-110`} fill="none" stroke="#e8c98a" strokeWidth={5} opacity={0.55 + 0.25 * Math.sin(t * 4 + i)} strokeLinecap="round" />)}
+          {[-70, -34, 4, 40, 70].map((cx, i) => <path key={i} d={`M${cx},-8 q18,-26 36,0 t-30,22`} fill="none" stroke="#f1d98c" strokeWidth={8} strokeLinecap="round" />)}
+          <path d="M-110,-8 H110 C104,60 60,92 0,92 C-60,92 -104,60 -110,-8 Z" fill="#ff7a59" stroke={CC.ink} strokeWidth={6} />
+          <circle cx={-20} cy={-14} r={14} fill="#ffc531" stroke="#f0a91c" strokeWidth={4} />
+          <path d="M-100,40 H100" stroke="#fff" strokeWidth={6} strokeDasharray="14 10" />
+        </g>
+      );
+    case "cake":
+      return (
+        <g>
+          <path d="M-100,90 L-100,-10 L100,-60 L100,90 Z" fill="#f7d9a8" stroke={CC.ink} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-100,-10 L100,-60 L100,-30 L-100,20 Z" fill="#ff8fb1" />
+          <path d="M-100,40 H100" stroke="#ff8fb1" strokeWidth={14} />
+          <circle cx={40} cy={-74} r={18} fill={WC.obese} />
+        </g>
+      );
+  }
+};
+export const FoodItem: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; kind: FoodKind; label?: string; color?: string; off?: boolean }> = ({ x, y, at, until, sc, kind, label, color, off }) => (
+  <Frame x={x} y={y} at={at} until={until} sc={sc}>
+    {(t) => (
+      <div style={{ position: "relative", width: 300, height: label ? 360 : 300 }}>
+        <svg width={300} height={300} viewBox="-150 -150 300 300" style={{ overflow: "visible" }}>
+          <FoodGlyph kind={kind} t={t} />
+          {off ? <path d="M-110,-110 L110,110 M110,-110 L-110,110" stroke={WC.obese} strokeWidth={20} strokeLinecap="round" /> : null}
+        </svg>
+        {label ? <Tag t={t} x={150} y={330} text={label} dark color={nc(color, CC.ink)} size={32} /> : null}
+      </div>
+    )}
+  </Frame>
+);
+
+/** 24. Fridge — tủ lạnh, cửa mở theo open 0→1, đèn hắt ra (ăn vặt đêm) (khung 460x620) */
+export const Fridge: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; open?: number; label?: string; color?: string }> = ({ x, y, at, until, sc, open = 1, label, color }) => (
+  <Frame x={x} y={y} at={at} until={until} sc={sc}>
+    {(t) => {
+      const o = cl(open);
+      return (
+        <div style={{ position: "relative", width: 460, height: 620 }}>
+          <svg width={460} height={620} viewBox="-230 -300 460 620" style={{ overflow: "visible" }}>
+            {o > 0.05 ? <path d={`M-120,-230 L-230,-290 L-230,300 L-120,250 Z M120,-230 L230,-290 L230,300 L120,250 Z`} fill="#fff1a8" opacity={0.45 * o} /> : null}
+            <rect x={-140} y={-260} width={280} height={530} rx={26} fill="#dfe6ee" stroke={CC.ink} strokeWidth={8} />
+            <rect x={-120} y={-238} width={240} height={488} rx={14} fill={o > 0.05 ? "#fff8d6" : "#cfd8e2"} />
+            {[-110, 20, 140].map((sy) => <rect key={sy} x={-118} y={sy} width={236} height={8} fill="#c9d2dc" />)}
+            <g opacity={o}>
+              <rect x={-90} y={-200} width={40} height={90} rx={10} fill="#4fa8f0" />
+              <circle cx={40} cy={-142} r={40} fill="#ff8fb1" /><rect x={10} y={-142} width={60} height={32} fill="#f7d9a8" />
+              <rect x={-96} y={-40} width={90} height={60} rx={10} fill="#e8875c" />
+              <rect x={20} y={-60} width={70} height={80} rx={8} fill="#fff" stroke="#c9d2dc" strokeWidth={4} />
+              <ellipse cx={-30} cy={100} rx={70} ry={34} fill="#5cc46b" />
+            </g>
+            {/* cửa xoay quanh bản lề trái */}
+            <g transform={`translate(-140 0) scale(${1 - 0.92 * o} 1)`}>
+              <rect x={0} y={-260} width={280} height={530} rx={26} fill="#eef2f6" stroke={CC.ink} strokeWidth={8} />
+              <rect x={236} y={-60} width={16} height={120} rx={8} fill={CC.ink} />
+            </g>
+          </svg>
+          {label ? <Tag t={t} x={230} y={600} text={label} dark color={nc(color, "#1f2a4d")} size={32} /> : null}
+        </div>
+      );
+    }}
+  </Frame>
+);
+
+/** 25. PartyCalendar — lịch tháng, các ngày có tiệc hiện ly theo p 0→1 (khung 580x600) */
+export const PartyCalendar: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; month?: string; marks?: number[]; p?: number; color?: string }> = ({
+  x, y, at, until, sc, month = "THÁNG 12", marks = [3, 6, 10, 13, 17, 19, 20, 24, 25, 27, 28, 31], p = 1, color,
+}) => (
+  <Frame x={x} y={y} at={at} until={until} sc={sc}>
+    {(t) => {
+      const shown = Math.round(cl(p) * marks.length);
+      const W = 74, H = 74, X0 = -259, Y0 = -150;
+      return (
+        <div style={{ position: "relative", width: 580, height: 600 }}>
+          <svg width={580} height={600} viewBox="-290 -300 580 600" style={{ overflow: "visible" }}>
+            <rect x={-280} y={-282} width={560} height={572} rx={28} fill="rgba(0,0,0,0.1)" transform="translate(8 10)" />
+            <rect x={-280} y={-282} width={560} height={572} rx={28} fill="#fff" stroke={CC.ink} strokeWidth={7} />
+            <path d="M-280,-200 V-254 A28,28 0 0 1 -252,-282 H252 A28,28 0 0 1 280,-254 V-200 Z" fill={nc(color, "#e5484d")} />
+            <text x={0} y={-224} textAnchor="middle" fontFamily="Anton" fontSize={50} fill="#fff">{month}</text>
+            {[...Array(31)].map((_, i) => {
+              const d = i + 1, c = (i + 1) % 7, r = Math.floor((i + 1) / 7);
+              const cx = X0 + c * W + W / 2, cy = Y0 + r * H + H / 2;
+              const k = marks.indexOf(d);
+              const on = k >= 0 && k < shown;
+              return (
+                <g key={d}>
+                  {on ? <circle cx={cx} cy={cy} r={33} fill="#ffe1e3" /> : null}
+                  <text x={cx} y={cy + 13} textAnchor="middle" fontFamily="Anton" fontSize={on ? 26 : 34} fill={on ? "#b3123a" : "#6b7280"} dy={on ? -16 : 0}>{d}</text>
+                  {on ? (
+                    <g transform={`translate(${cx} ${cy + 12}) scale(0.24)`}>
+                      <path d="M-70,-100 H70 C70,-20 40,10 0,10 C-40,10 -70,-20 -70,-100 Z" fill="#b3123a" />
+                      <rect x={-9} y={8} width={18} height={66} fill="#b3123a" />
+                      <ellipse cx={0} cy={80} rx={50} ry={12} fill="#b3123a" />
+                    </g>
+                  ) : null}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      );
+    }}
+  </Frame>
+);
+
+/** 26. CompareCurve — biểu đồ so sánh 1–3 đường, vẽ dần theo p (khung 640x500). lines = [[nhãn, màu, dáng]]; dáng: spike | gentle | down | down2 | up | flat */
+const SHAPES: Record<string, (u: number) => number> = {
+  spike: (u) => 0.15 + 0.78 * Math.exp(-Math.pow((u - 0.33) / 0.16, 2)) + 0.12 * cl((u - 0.5) * 2),
+  gentle: (u) => 0.15 + 0.36 * Math.exp(-Math.pow((u - 0.4) / 0.22, 2)) + 0.08 * cl((u - 0.5) * 2),
+  down: (u) => 0.85 - 0.55 * (1 - Math.pow(1 - u, 1.6)),
+  down2: (u) => 0.83 - 0.53 * (1 - Math.pow(1 - u, 1.6)) + 0.015 * Math.sin(u * 12),
+  up: (u) => 0.2 + 0.6 * u,
+  flat: (u) => 0.5 + 0.02 * Math.sin(u * 9),
+};
+export const CompareCurve: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; lines?: [string, string, string][]; p?: number; xLabel?: string; yLabel?: string }> = ({
+  x, y, at, until, sc, lines = [["ĂN TINH BỘT TRƯỚC", "red", "spike"], ["ĂN RAU, ĐẠM TRƯỚC", "green", "gentle"]], p = 1, xLabel = "Sau bữa ăn", yLabel = "Đường huyết",
+}) => (
+  <Frame x={x} y={y} at={at} until={until} sc={sc}>
+    {(t) => {
+      const W = 520, H = 330, L = -260, T = -190;
+      const pp = cl(p);
+      const N = 60;
+      const pts = (f: (u: number) => number) => [...Array(N + 1)].map((_, i) => i / N).filter((u) => u <= pp + 1e-6).map((u) => [L + u * W, T + H - f(u) * H] as const);
+      return (
+        <div style={{ position: "relative", width: 640, height: 500 }}>
+          <svg width={640} height={500} viewBox="-320 -250 640 500" style={{ overflow: "visible" }}>
+            <rect x={-300} y={-232} width={600} height={440} rx={26} fill="#fff" stroke="#e2e2df" strokeWidth={5} />
+            <line x1={L} y1={T + H} x2={L + W} y2={T + H} stroke={CC.ink} strokeWidth={6} strokeLinecap="round" />
+            <line x1={L} y1={T} x2={L} y2={T + H} stroke={CC.ink} strokeWidth={6} strokeLinecap="round" />
+            {lines.map(([lab, c, sh], i) => {
+              const ps = pts(SHAPES[sh] ?? SHAPES.flat);
+              if (ps.length < 2) return null;
+              const d = ps.map(([px, py], j) => `${j ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`).join(" ");
+              const [ex, ey] = ps[ps.length - 1];
+              return (
+                <g key={i}>
+                  <path d={d} fill="none" stroke={nc(c)} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx={ex} cy={ey} r={13} fill={nc(c)} stroke="#fff" strokeWidth={5} />
+                </g>
+              );
+            })}
+            <text x={L + W} y={T + H + 44} textAnchor="end" fontFamily="'Be Vietnam Pro', sans-serif" fontWeight={800} fontSize={26} fill={CC.soft}>{xLabel}</text>
+            <text x={L + 12} y={T - 6} fontFamily="'Be Vietnam Pro', sans-serif" fontWeight={800} fontSize={26} fill={CC.soft}>{yLabel}</text>
+          </svg>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 470, display: "flex", justifyContent: "center", gap: 14 }}>
+            {lines.map(([lab, c], i) => (
+              <div key={i} style={{ fontFamily: SANS, fontWeight: 800, fontSize: 26, color: "#fff", background: nc(c), padding: "6px 16px", borderRadius: 10, whiteSpace: "nowrap", opacity: pp > 0.2 ? 1 : 0 }}>{lab}</div>
+            ))}
+          </div>
+        </div>
+      );
+    }}
+  </Frame>
+);
+
+/** 27. Hand — bàn tay (khung 420x440). kind palm = lòng bàn tay đỡ miếng đạm; pinch = 2 ngón véo lớp mỡ dưới da */
+export const Hand: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; kind?: "palm" | "pinch"; label?: string; color?: string; food?: boolean }> = ({
+  x, y, at, until, sc, kind = "palm", label, color, food = true,
+}) => (
+  <Frame x={x} y={y} at={at} until={until} sc={sc}>
+    {(t) => {
+      const k = kf(t, [at + 0.2, at + 0.8], [0, 1]);
+      return (
+        <div style={{ position: "relative", width: 420, height: 440 }}>
+          <svg width={420} height={400} viewBox="-210 -200 420 400" style={{ overflow: "visible" }}>
+            {kind === "palm" ? (
+              <g>
+                {[[-78, -118, 50, 120], [-24, -146, 50, 150], [30, -140, 50, 144], [84, -106, 46, 112]].map(([fx, fy, w, h], i) => (
+                  <rect key={i} x={fx - w / 2} y={fy} width={w} height={h} rx={25} fill={WC.skin} stroke={WC.skinDark} strokeWidth={5} />
+                ))}
+                <rect x={-150} y={-30} width={150} height={52} rx={26} fill={WC.skin} stroke={WC.skinDark} strokeWidth={5} transform="rotate(-35 -40 0)" />
+                <path d="M-110,-40 H120 V90 C120,150 70,180 0,180 C-70,180 -110,150 -110,90 Z" fill={WC.skin} stroke={WC.skinDark} strokeWidth={5} />
+                <path d="M-70,40 Q0,70 80,30" stroke={WC.skinDark} strokeWidth={5} fill="none" />
+                {food ? (
+                  <g transform={`translate(4 ${40 - 30 * (1 - k)})`} opacity={k}>
+                    <ellipse cx={0} cy={18} rx={104} ry={22} fill="rgba(0,0,0,0.12)" />
+                    <path d="M-104,6 C-104,-40 -40,-62 20,-56 C84,-50 106,-14 98,16 C88,48 30,56 -24,52 C-80,48 -104,34 -104,6 Z" fill="#e8875c" stroke="#b9572e" strokeWidth={6} />
+                    {[-50, -10, 30].map((gx) => <line key={gx} x1={gx - 14} y1={-34} x2={gx + 14} y2={36} stroke="#9b4420" strokeWidth={8} strokeLinecap="round" opacity={0.7} />)}
+                  </g>
+                ) : null}
+              </g>
+            ) : (
+              <g>
+                {/* lớp da + mỡ dưới da, nếp véo nhô lên */}
+                <path d={`M-200,120 H-60 C-50,${120 - 110 * k} 50,${120 - 110 * k} 60,120 H200 V200 H-200 Z`} fill={WC.fat} stroke={WC.fatEdge} strokeWidth={5} />
+                <path d={`M-200,120 H-60 C-50,${120 - 110 * k} 50,${120 - 110 * k} 60,120 H200`} fill="none" stroke={WC.skin} strokeWidth={16} />
+                {/* mu bàn tay + ngón cái, ngón trỏ kẹp vào nếp mỡ */}
+                <rect x={-80 + 40 * k} y={-150} width={54} height={200} rx={27} fill={WC.skin} stroke={WC.skinDark} strokeWidth={5} transform={`rotate(${-12 + 8 * k} ${-53 + 40 * k} 50)`} />
+                <rect x={26 - 40 * k} y={-150} width={54} height={200} rx={27} fill={WC.skin} stroke={WC.skinDark} strokeWidth={5} transform={`rotate(${12 - 8 * k} ${53 - 40 * k} 50)`} />
+                <rect x={-120} y={-200} width={240} height={110} rx={50} fill={WC.skin} stroke={WC.skinDark} strokeWidth={5} />
+              </g>
+            )}
+          </svg>
+          {label ? <Tag t={t} x={210} y={418} text={label} dark color={nc(color, kind === "palm" ? "#c4612f" : WC.fatEdge)} size={32} /> : null}
+        </div>
+      );
+    }}
+  </Frame>
+);
+
+// =====================================================================
+// 28. PoseFig — linh vật làm hành động (khung 520x640). act: desk run walk pickleball eat pregnant baby sleep yoga cook water lift
+// =====================================================================
+type Pt = [number, number];
+type PoseAct = "desk" | "run" | "walk" | "pickleball" | "eat" | "pregnant" | "baby" | "sleep" | "yoga" | "cook" | "water" | "lift" | "bike" | "rope" | "phone" | "shop" | "stretch";
+const PANTS = "#33415c";
+const Limb: React.FC<{ p: Pt[]; c: string; w: number; edge?: boolean }> = ({ p, c, w, edge = true }) => {
+  const pts = p.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
+  return (
+    <g>
+      {edge ? <polyline points={pts} fill="none" stroke="#fff" strokeWidth={w + 10} strokeLinecap="round" strokeLinejoin="round" /> : null}
+      <polyline points={pts} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+};
+const Shoe: React.FC<{ p: Pt; dir?: number }> = ({ p, dir = 1 }) => <ellipse cx={p[0] + 10 * dir} cy={p[1] + 6} rx={28} ry={13} fill={CC.ink} />;
+const Torso: React.FC<{ cx: number; top: number; w?: number; h?: number; col: string; rot?: number }> = ({ cx, top, w = 136, h = 200, col, rot = 0 }) => (
+  <rect x={cx - w / 2} y={top} width={w} height={h} rx={w * 0.36} fill={col} stroke="#fff" strokeWidth={7} transform={`rotate(${rot} ${cx} ${top + h / 2})`} />
+);
+const HeadP: React.FC<{ c: Pt; mood?: string; bow?: string; tilt?: number; male?: boolean }> = ({ c, mood = "happy", bow, tilt = 0, male }) => (
+  <g transform={`translate(${c[0]} ${c[1]}) rotate(${tilt})`}>
+    <rect x={-18} y={40} width={36} height={30} fill={WC.skinDark} />
+    <circle r={54} fill={WC.skin} stroke="#fff" strokeWidth={7} />
+    {male ? (
+      <path d="M-58,-2 Q-56,-64 0,-64 Q56,-64 58,-2 Q42,-34 0,-36 Q-42,-34 -58,-2 Z" fill={WC.hair} />
+    ) : (
+      <path d="M-62,6 Q-64,-66 0,-67 Q64,-66 62,6 L67,70 Q48,54 45,-2 Q0,-19 -45,-2 Q-48,54 -67,70 Z" fill={WC.hair} />
+    )}
+    {bow && !male ? (
+      <g transform="translate(42 -50) rotate(18) scale(0.8)">
+        <path d="M0,0 L-34,-22 Q-42,0 -34,22 Z M0,0 L34,-22 Q42,0 34,22 Z" fill={bow} stroke="#fff" strokeWidth={4} strokeLinejoin="round" />
+        <circle r={11} fill={bow} stroke="#fff" strokeWidth={4} />
+      </g>
+    ) : null}
+    {mood === "sleep" || mood === "calm" ? (
+      <path d="M-27,2 Q-19,9 -11,2 M11,2 Q19,9 27,2" stroke={CC.ink} strokeWidth={5} fill="none" strokeLinecap="round" />
+    ) : mood === "surprised" ? (
+      <>
+        <circle cx={-19} cy={0} r={9} fill={CC.ink} /><circle cx={19} cy={0} r={9} fill={CC.ink} />
+        <circle cx={-16} cy={-3} r={3} fill="#fff" /><circle cx={22} cy={-3} r={3} fill="#fff" />
+      </>
+    ) : (
+      <>
+        <circle cx={-19} cy={1} r={5.6} fill={CC.ink} /><circle cx={19} cy={1} r={5.6} fill={CC.ink} />
+      </>
+    )}
+    {mood === "worried" || mood === "tired" ? <path d="M-30,-18 L-10,-24 M10,-24 L30,-18" stroke={CC.ink} strokeWidth={4} strokeLinecap="round" /> : null}
+    <circle cx={-35} cy={20} r={9} fill="#f29b8a" opacity={0.45} /><circle cx={35} cy={20} r={9} fill="#f29b8a" opacity={0.45} />
+    {mood === "surprised" ? (
+      <ellipse cx={0} cy={30} rx={9} ry={12} fill={CC.ink} />
+    ) : mood === "worried" || mood === "tired" || mood === "sad" ? (
+      <path d="M-14,32 Q0,22 14,32" stroke={CC.ink} strokeWidth={5} fill="none" strokeLinecap="round" />
+    ) : mood === "think" ? (
+      <path d="M-11,29 H13" stroke={CC.ink} strokeWidth={5} strokeLinecap="round" />
+    ) : mood === "sleep" ? (
+      <ellipse cx={0} cy={28} rx={6} ry={5} fill={CC.ink} />
+    ) : (
+      <path d="M-16,24 Q0,38 16,24" stroke={CC.ink} strokeWidth={5} fill="none" strokeLinecap="round" />
+    )}
+  </g>
+);
+const add = (a: Pt, l: number, ang: number): Pt => [a[0] + l * Math.sin(ang), a[1] + l * Math.cos(ang)];
+const lerpP = (a: Pt, b: Pt, k: number): Pt => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+const Heart: React.FC<{ x: number; y: number; s?: number; c?: string; o?: number }> = ({ x, y, s = 1, c = "#ff4d6d", o = 1 }) => (
+  <path transform={`translate(${x} ${y}) scale(${s})`} opacity={o} d="M0,14 C-16,2 -20,-6 -20,-11 C-20,-18 -14,-21 -9,-21 C-4,-21 -1,-18 0,-15 C1,-18 4,-21 9,-21 C14,-21 20,-18 20,-11 C20,-6 16,2 0,14 Z" fill={c} />
+);
+
+export const PoseFig: React.FC<{ x: number; y: number; at: number; until?: number; sc?: number; act?: PoseAct; mood?: string; shirt?: string; bow?: string; gender?: "f" | "m"; label?: string; color?: string }> = ({
+  x, y, at, until, sc, act = "desk", mood, shirt = "#3b82f6", bow = "#ff4d6d", gender = "f", label, color,
+}) => (
+  <Frame x={x} y={y} at={at} until={until} sc={sc}>
+    {(t) => {
+      const male = gender === "m";
+      const S = WC.skin, SD = WC.skinDark;
+      const md = mood ?? (act === "sleep" ? "sleep" : act === "yoga" ? "calm" : act === "desk" ? "think" : "happy");
+      const shadow = <ellipse cx={0} cy={278} rx={150} ry={15} fill="rgba(0,0,0,0.12)" />;
+      const standLegs = (dx = 0) => (
+        <>
+          <Limb p={[[-28 + dx, 25], [-32 + dx, 140], [-34 + dx, 255]]} c={PANTS} w={40} />
+          <Limb p={[[28 + dx, 25], [32 + dx, 140], [34 + dx, 255]]} c={PANTS} w={40} />
+          <Shoe p={[-34 + dx, 255]} dir={-1} /><Shoe p={[34 + dx, 255]} />
+        </>
+      );
+      let g: React.ReactNode = null;
+      switch (act) {
+        case "run":
+        case "walk": {
+          const run = act === "run";
+          const sp = run ? 9 : 5, amp = run ? 0.65 : 0.38;
+          const ph = Math.sin(t * sp);
+          const bob = run ? -12 * Math.abs(Math.cos(t * sp)) : -4 * Math.abs(Math.cos(t * sp));
+          const hip: Pt = [0, 25];
+          const leg = (s: number): Pt[] => {
+            const th = amp * s;
+            const k = add(hip, 110, th);
+            const f = add(k, 115, th - (run ? 0.3 + 0.9 * Math.max(0, -s) : 0.15 + 0.4 * Math.max(0, -s)));
+            return [hip, k, f];
+          };
+          const arm = (s: number): Pt[] => {
+            const sh: Pt = [6, -140];
+            const ph2 = -0.8 * amp * s / 0.65;
+            const e = add(sh, 72, ph2);
+            return [sh, e, add(e, 62, ph2 + (run ? 1.5 : 0.5))];
+          };
+          const A = leg(ph), B = leg(-ph);
+          g = (
+            <>
+              {shadow}
+              {run ? [-100, -40, 20].map((ly, i) => <line key={i} x1={-235} y1={ly} x2={-150 + 20 * Math.sin(t * 9 + i)} y2={ly} stroke="#9aa0a6" strokeWidth={8} strokeLinecap="round" opacity={0.5} />) : null}
+              <g transform={`translate(0 ${bob}) rotate(${run ? 8 : 2} 0 100)`}>
+                <Limb p={arm(-ph)} c={SD} w={28} />
+                <Limb p={B} c="#26324a" w={40} /><Shoe p={B[2]} />
+                <Torso cx={0} top={-165} col={shirt} />
+                <Limb p={A} c={PANTS} w={40} /><Shoe p={A[2]} />
+                <Limb p={arm(ph)} c={S} w={30} />
+                <HeadP c={[12, -218]} mood={md} bow={bow} male={male} />
+              </g>
+            </>
+          );
+          break;
+        }
+        case "pickleball": {
+          const u = 0.5 + 0.5 * Math.sin(t * 4.5);
+          const al = -1.5 + 1.1 * u; // góc tay so với trục x
+          const sh: Pt = [52, -138];
+          const dir: Pt = [Math.cos(al), Math.sin(al)];
+          const e: Pt = [sh[0] + 70 * dir[0], sh[1] + 70 * dir[1]];
+          const h: Pt = [e[0] + 60 * dir[0], e[1] + 60 * dir[1]];
+          const pc: Pt = [h[0] + 78 * dir[0], h[1] + 78 * dir[1]];
+          g = (
+            <>
+              {shadow}
+              <g>
+                <rect x={160} y={150} width={92} height={120} fill="none" stroke="#9aa0a6" strokeWidth={4} />
+                {[0, 1, 2, 3].map((i) => <line key={i} x1={160 + i * 23} y1={150} x2={160 + i * 23} y2={270} stroke="#c3c7cc" strokeWidth={3} />)}
+                {[0, 1, 2, 3].map((i) => <line key={i} x1={160} y1={150 + i * 30} x2={252} y2={150 + i * 30} stroke="#c3c7cc" strokeWidth={3} />)}
+                <rect x={156} y={140} width={100} height={12} rx={4} fill={CC.ink} />
+              </g>
+              <Limb p={[[-22, 0], [-75, 115], [-125, 250]]} c="#26324a" w={40} /><Shoe p={[-125, 250]} dir={-1} />
+              <Torso cx={0} top={-165} col={shirt} rot={-8} />
+              <Limb p={[[24, 0], [82, 108], [92, 252]]} c={PANTS} w={40} /><Shoe p={[92, 252]} />
+              <Limb p={[[-52, -138], [-120, -110], [-172, -140]]} c={S} w={30} />
+              <HeadP c={[-8, -218]} mood={md} bow={bow} male={male} tilt={-6} />
+              <Limb p={[sh, e, h]} c={S} w={30} />
+              <line x1={h[0]} y1={h[1]} x2={h[0] + 34 * dir[0]} y2={h[1] + 34 * dir[1]} stroke={CC.ink} strokeWidth={14} strokeLinecap="round" />
+              <ellipse cx={pc[0]} cy={pc[1]} rx={42} ry={52} fill="#2f6bff" stroke={CC.ink} strokeWidth={6} transform={`rotate(${(al * 180) / Math.PI + 90} ${pc[0]} ${pc[1]})`} />
+              <g transform={`translate(${210 - 50 * u} ${-235 + 25 * Math.sin(t * 9)})`}>
+                <circle r={20} fill="#d7f34a" stroke="#9bb51a" strokeWidth={4} />
+                {[[-7, -6], [6, -8], [0, 6], [9, 5], [-9, 6]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={3} fill="#9bb51a" />)}
+              </g>
+            </>
+          );
+          break;
+        }
+        case "desk": {
+          const ty = 3 * Math.sin(t * 22);
+          g = (
+            <>
+              <ellipse cx={20} cy={278} rx={230} ry={15} fill="rgba(0,0,0,0.12)" />
+              <rect x={-185} y={-95} width={22} height={175} rx={8} fill="#64748b" />
+              <rect x={-185} y={60} width={170} height={20} rx={8} fill="#64748b" />
+              <rect x={-110} y={80} width={14} height={180} fill="#475569" /><rect x={-150} y={255} width={100} height={12} rx={6} fill="#475569" />
+              <Limb p={[[-55, -95], [-5, -15], [60, -8 + ty]]} c={SD} w={28} />
+              <Limb p={[[-90, 55], [30, 62], [36, 252]]} c="#26324a" w={40} /><Shoe p={[36, 252]} />
+              <Torso cx={-80} top={-120} w={110} h={180} col={shirt} rot={6} />
+              <Limb p={[[-70, 60], [45, 70], [52, 252]]} c={PANTS} w={40} /><Shoe p={[52, 252]} />
+              <rect x={-5} y={10} width={260} height={22} rx={6} fill="#c8a27a" stroke={CC.ink} strokeWidth={5} />
+              <rect x={222} y={32} width={18} height={232} fill="#a9825a" />
+              <rect x={60} y={-6} width={140} height={16} rx={4} fill="#cbd5e1" stroke={CC.ink} strokeWidth={4} />
+              <path d="M188,-4 L204,-4 L178,-128 L162,-128 Z" fill="#94a3b8" stroke={CC.ink} strokeWidth={4} />
+              <path d="M170,-120 L-40,-200 L-40,-150 L182,-20 Z" fill="#9fd3ff" opacity={0.18 + 0.05 * Math.sin(t * 3)} />
+              <rect x={216} y={-34} width={30} height={40} rx={6} fill="#fff" stroke={CC.ink} strokeWidth={4} />
+              <path d={`M226,-44 q6,-10 0,-20 M236,-44 q6,-10 0,-20`} stroke="#9aa0a6" strokeWidth={3} fill="none" opacity={0.6 + 0.3 * Math.sin(t * 4)} />
+              <HeadP c={[-70, -188]} mood={md} bow={bow} male={male} tilt={4} />
+              <Limb p={[[-40, -95], [10, -10], [90, -10 - ty]]} c={S} w={30} />
+            </>
+          );
+          break;
+        }
+        default:
+          break;
+      }
+      if (act === "eat") {
+        const k = 0.5 + 0.5 * Math.sin(t * 2.6);
+        const hd = lerpP([60, 12], [26, -160], k);
+        const el: Pt = [118, -40 - 40 * k];
+        g = (
+          <>
+            <Torso cx={0} top={-150} w={140} h={200} col={shirt} />
+            <HeadP c={[0, -205]} mood={k > 0.85 ? "surprised" : md} bow={bow} male={male} />
+            <Limb p={[[-62, -125], [-105, -35], [-70, 22]]} c={S} w={30} />
+            <rect x={-240} y={36} width={480} height={26} rx={8} fill="#c8a27a" stroke={CC.ink} strokeWidth={5} />
+            <rect x={-230} y={62} width={460} height={196} fill="#fff" stroke="#e2e2de" strokeWidth={4} />
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => <rect key={i} x={-230 + i * 66} y={62} width={33} height={196} fill="#ff8fb1" opacity={0.25} />)}
+            <ellipse cx={0} cy={34} rx={100} ry={22} fill="#fff" stroke="#d6d6d2" strokeWidth={4} />
+            <ellipse cx={-30} cy={26} rx={34} ry={12} fill={WC.leaf} /><ellipse cx={30} cy={26} rx={30} ry={11} fill={WC.protein} />
+            <path d="M-205,30 Q-200,-14 -150,-14 Q-100,-14 -95,30 Z" fill="#2f6bff" stroke={CC.ink} strokeWidth={4} />
+            <ellipse cx={-150} cy={-14} rx={52} ry={10} fill="#f4efe4" />
+            <rect x={150} y={-40} width={44} height={72} rx={6} fill="#eaf6ff" stroke={CC.ink} strokeWidth={4} /><rect x={154} y={-10} width={36} height={38} fill="#4fa8f0" opacity={0.7} />
+            <Limb p={[[62, -125], el, hd]} c={S} w={30} />
+            <line x1={hd[0] + 6} y1={hd[1] + 4} x2={hd[0] - 44} y2={hd[1] + 30} stroke="#8b5e3c" strokeWidth={6} strokeLinecap="round" />
+            <line x1={hd[0] + 10} y1={hd[1] - 4} x2={hd[0] - 40} y2={hd[1] + 18} stroke="#8b5e3c" strokeWidth={6} strokeLinecap="round" />
+            <circle cx={hd[0] - 42} cy={hd[1] + 24} r={9} fill={WC.leaf} />
+          </>
+        );
+      } else if (act === "pregnant" || act === "baby" || act === "water" || act === "lift") {
+        const sway = 1.5 * Math.sin(t * 1.8);
+        let arms: React.ReactNode = null, front: React.ReactNode = null, back: React.ReactNode = null, extra: React.ReactNode = null;
+        let tilt = 0;
+        if (act === "pregnant") {
+          back = <Limb p={[[-55, -140], [-92, -70], [-62, -18]]} c={SD} w={28} />;
+          front = (
+            <>
+              <ellipse cx={40} cy={-8} rx={76} ry={82} fill={shirt} stroke="#fff" strokeWidth={7} />
+              <ellipse cx={58} cy={-30} rx={22} ry={14} fill="#fff" opacity={0.25} />
+            </>
+          );
+          arms = <Limb p={[[52, -140], [100, -70], [84, 2]]} c={S} w={30} />;
+          const hb = 1 + 0.15 * Math.max(0, Math.sin(t * 5));
+          extra = <Heart x={130} y={-150} s={1.4 * hb} />;
+        } else if (act === "baby") {
+          const rock = 6 * Math.sin(t * 2.2);
+          front = (
+            <g transform={`rotate(${rock} 0 -90)`}>
+              <Limb p={[[-56, -140], [-92, -64], [20, -50]]} c={S} w={30} />
+              <ellipse cx={0} cy={-96} rx={108} ry={52} fill="#ffd1dc" stroke="#fff" strokeWidth={7} transform="rotate(-12 0 -96)" />
+              <path d="M-20,-130 Q40,-150 96,-118" stroke="#ffb3c6" strokeWidth={10} fill="none" strokeLinecap="round" />
+              <circle cx={-66} cy={-118} r={40} fill={S} stroke="#fff" strokeWidth={6} />
+              <path d="M-100,-134 Q-70,-172 -32,-136 Q-66,-150 -100,-134 Z" fill="#ffb3c6" />
+              <path d="M-82,-116 q6,6 12,0 M-62,-118 q6,6 12,0" stroke={CC.ink} strokeWidth={4} fill="none" strokeLinecap="round" />
+              <circle cx={-88} cy={-104} r={6} fill="#f29b8a" opacity={0.6} /><circle cx={-48} cy={-106} r={6} fill="#f29b8a" opacity={0.6} />
+              <path d="M-72,-100 q6,5 12,0" stroke={CC.ink} strokeWidth={3} fill="none" strokeLinecap="round" />
+              <Limb p={[[56, -140], [96, -70], [-6, -70]]} c={S} w={30} />
+            </g>
+          );
+          extra = (
+            <>
+              <Heart x={110} y={-200 - ((t * 30) % 60)} s={1.1} o={1 - ((t * 30) % 60) / 60} />
+              <Heart x={-130} y={-230 - ((t * 30 + 30) % 60)} s={0.9} o={1 - ((t * 30 + 30) % 60) / 60} />
+            </>
+          );
+        } else if (act === "water") {
+          tilt = -10;
+          back = <Limb p={[[-56, -140], [-74, -60], [-70, 18]]} c={SD} w={28} />;
+          arms = <Limb p={[[56, -140], [100, -84], [42, -170]]} c={S} w={30} />;
+          extra = (
+            <g transform="translate(40 -196) rotate(-38)">
+              <path d="M-22,-40 H22 L16,40 H-16 Z" fill="#eaf6ff" stroke={CC.ink} strokeWidth={4} strokeLinejoin="round" />
+              <path d="M-19,-6 H19 L16,38 H-16 Z" fill="#4fa8f0" opacity={0.8} />
+            </g>
+          );
+          front = (
+            <path transform={`translate(150 ${-120 - 10 * Math.sin(t * 3)})`} d="M0,-26 C14,-6 20,4 20,12 A20,20 0 0 1 -20,12 C-20,4 -14,-6 0,-26 Z" fill="#4fa8f0" stroke="#fff" strokeWidth={3} />
+          );
+        } else {
+          const a = 0.5 + 0.5 * Math.sin(t * 3.5);
+          const curl = (s: number): Pt[] => {
+            const sh: Pt = [56 * s, -140], e: Pt = [78 * s, -62];
+            return [sh, e, [e[0] + 14 * a * s, e[1] + 78 - 150 * a]];
+          };
+          const L = curl(-1), R = curl(1);
+          const db = (p: Pt, k: number) => (
+            <g key={k} transform={`translate(${p[0]} ${p[1]})`}>
+              <rect x={-36} y={-5} width={72} height={10} rx={4} fill="#475569" />
+              <rect x={-46} y={-20} width={16} height={40} rx={5} fill={CC.ink} /><rect x={30} y={-20} width={16} height={40} rx={5} fill={CC.ink} />
+            </g>
+          );
+          arms = (
+            <>
+              <Limb p={L} c={S} w={30} />{db(L[2], 0)}
+              <Limb p={R} c={S} w={30} />{db(R[2], 1)}
+            </>
+          );
+          extra = <path transform="translate(-74 -246)" d="M0,-14 C8,-3 11,2 11,7 A11,11 0 0 1 -11,7 C-11,2 -8,-3 0,-14 Z" fill="#7cc7ff" opacity={a} />;
+        }
+        g = (
+          <>
+            {shadow}
+            <g transform={`rotate(${sway} 0 260)`}>
+              {back}
+              {standLegs()}
+              <Torso cx={0} top={-165} col={shirt} />
+              {front && act !== "baby" ? front : null}
+              <HeadP c={[0, -218]} mood={md} bow={bow} male={male} tilt={tilt} />
+              {act === "baby" ? front : null}
+              {act === "water" ? extra : null}
+              {arms}
+              {act !== "water" ? extra : null}
+            </g>
+          </>
+        );
+      } else if (act === "yoga") {
+        const sw = 2 * Math.sin(t * 1.4);
+        g = (
+          <>
+            <rect x={-170} y={262} width={340} height={20} rx={8} fill="#a78bfa" />
+            <g transform={`rotate(${sw} -18 262)`}>
+              <Limb p={[[-16, -5], [-20, 120], [-20, 255]]} c={PANTS} w={40} /><Shoe p={[-20, 255]} />
+              <Limb p={[[26, -5], [112, 88], [4, 128]]} c="#26324a" w={40} />
+              <Torso cx={0} top={-165} col={shirt} />
+              <Limb p={[[-54, -145], [-88, -228], [-8, -305]]} c={S} w={30} />
+              <Limb p={[[54, -145], [88, -228], [8, -305]]} c={S} w={30} />
+              <HeadP c={[0, -218]} mood={md} bow={bow} male={male} />
+            </g>
+            {[0, 1, 2].map((i) => <circle key={i} cx={-120 + i * 120} cy={-250 + 8 * Math.sin(t * 2 + i)} r={6} fill="#a78bfa" opacity={0.5} />)}
+          </>
+        );
+      } else if (act === "cook") {
+        const sh = 6 * Math.sin(t * 8);
+        g = (
+          <>
+            <ellipse cx={20} cy={278} rx={230} ry={15} fill="rgba(0,0,0,0.12)" />
+            <g transform="translate(-90 0)">
+              {standLegs()}
+              <Torso cx={0} top={-165} col={shirt} />
+              <path d="M-42,-120 H42 V10 Q0,30 -42,10 Z" fill="#fff" stroke="#e2e2de" strokeWidth={4} />
+              <Limb p={[[-56, -140], [-72, -60], [-62, 16]]} c={SD} w={28} />
+              <HeadP c={[0, -218]} mood={md} bow={bow} male={male} tilt={6} />
+            </g>
+            <rect x={20} y={20} width={232} height={240} rx={10} fill="#e5e7eb" stroke={CC.ink} strokeWidth={5} />
+            <rect x={60} y={80} width={150} height={110} rx={8} fill="#cbd5e1" stroke={CC.ink} strokeWidth={4} />
+            <rect x={28} y={4} width={216} height={18} rx={6} fill={CC.ink} />
+            <g transform={`translate(${sh} 0)`}>
+              <line x1={30} y1={-8} x2={-20} y2={-26} stroke={CC.ink} strokeWidth={14} strokeLinecap="round" />
+              <ellipse cx={130} cy={-12} rx={84} ry={20} fill="#334155" stroke={CC.ink} strokeWidth={5} />
+              {[0, 1, 2, 3].map((i) => <circle key={i} cx={90 + i * 26} cy={-24 - 46 * Math.max(0, Math.sin(t * 4 + i * 1.3))} r={11} fill={i % 2 ? WC.leaf : WC.protein} />)}
+            </g>
+            {[0, 1, 2].map((i) => <path key={i} d={`M${100 + i * 30},-60 q-12,-20 0,-40 q12,-20 0,-40`} stroke="#c3c7cc" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.3 + 0.3 * Math.sin(t * 3 + i)} />)}
+            <Limb p={[[-34, -140], [0, -70], [-16 + sh, -26]]} c={S} w={30} />
+          </>
+        );
+      } else if (act === "sleep") {
+        const br = 1 + 0.03 * Math.sin(t * 2);
+        g = (
+          <>
+            <rect x={-262} y={10} width={26} height={250} rx={10} fill="#8b5e3c" />
+            <rect x={-240} y={150} width={490} height={60} rx={12} fill="#a9825a" />
+            <rect x={-236} y={120} width={480} height={40} rx={14} fill="#fff" stroke="#e2e2de" strokeWidth={4} />
+            <ellipse cx={-168} cy={110} rx={62} ry={26} fill="#fff" stroke="#e2e2de" strokeWidth={4} />
+            <HeadP c={[-160, 62]} mood={md} bow={bow} male={male} tilt={-70} />
+            <g transform={`translate(0 150) scale(1 ${br}) translate(0 -150)`}>
+              <path d="M-118,150 Q-122,58 -60,52 Q60,34 200,66 Q248,78 248,150 Z" fill="#7fb0ff" stroke="#fff" strokeWidth={7} />
+              <path d="M-90,120 Q40,96 220,120" stroke="#fff" strokeWidth={5} fill="none" opacity={0.5} />
+            </g>
+            {[0, 1, 2].map((i) => {
+              const u = ((t * 0.6 + i / 3) % 1);
+              return <text key={i} x={-110 + 40 * i + 30 * u} y={-10 - 120 * u} fontFamily="Anton" fontSize={34 + 14 * i} fill="#4b5cc4" opacity={1 - u}>z</text>;
+            })}
+            <path transform="translate(190 -180) scale(0.6)" d="M-10,-70 A60,60 0 1 0 40,20 A48,48 0 1 1 -10,-70 Z" fill="#ffd84a" />
+          </>
+        );
+      } else if (act === "bike") {
+        const a = t * 5;
+        const crank: Pt = [0, 195];
+        const pedal = (k: number): Pt => [crank[0] + 42 * Math.sin(a + k), crank[1] + 42 * Math.cos(a + k)];
+        const hipB: Pt = [-24, 52];
+        const legB = (f: Pt): Pt[] => [hipB, lerpP(hipB, f, 0.5).map((v, i) => v + (i === 0 ? 38 : -6)) as Pt, f];
+        const wheel = (cx: number) => (
+          <g transform={`translate(${cx} 200)`}>
+            <circle r={66} fill="none" stroke={CC.ink} strokeWidth={9} />
+            <g transform={`rotate(${(a * 180) / Math.PI})`}>
+              {[0, 1, 2, 3, 4, 5].map((i) => <line key={i} x1={0} y1={0} x2={0} y2={-60} stroke="#9aa0a6" strokeWidth={3} transform={`rotate(${i * 60})`} />)}
+            </g>
+            <circle r={8} fill={CC.ink} />
+          </g>
+        );
+        g = (
+          <>
+            <ellipse cx={0} cy={272} rx={190} ry={13} fill="rgba(0,0,0,0.12)" />
+            {[-100, -40, 20].map((ly, i) => <line key={i} x1={-250} y1={ly + 60} x2={-190 + 16 * Math.sin(t * 9 + i)} y2={ly + 60} stroke="#9aa0a6" strokeWidth={7} strokeLinecap="round" opacity={0.45} />)}
+            {wheel(-118)}{wheel(118)}
+            <Limb p={[[-118, 200], [-30, 80], [20, 195], [118, 200]]} c="#ef4444" w={10} edge={false} />
+            <Limb p={[[-30, 80], [70, 90], [96, 70]]} c="#ef4444" w={10} edge={false} />
+            <line x1={72} y1={92} x2={96} y2={60} stroke={CC.ink} strokeWidth={10} strokeLinecap="round" />
+            <line x1={86} y1={56} x2={116} y2={60} stroke={CC.ink} strokeWidth={10} strokeLinecap="round" />
+            <rect x={-56} y={44} width={54} height={14} rx={7} fill={CC.ink} />
+            <Limb p={legB(pedal(Math.PI))} c="#26324a" w={38} /><ellipse cx={pedal(Math.PI)[0] + 8} cy={pedal(Math.PI)[1] + 4} rx={24} ry={11} fill={CC.ink} />
+            <g transform="rotate(16 -20 40)">
+              <Torso cx={0} top={-150} w={128} h={200} col={shirt} />
+            </g>
+            <Limb p={legB(pedal(0))} c={PANTS} w={38} /><ellipse cx={pedal(0)[0] + 8} cy={pedal(0)[1] + 4} rx={24} ry={11} fill={CC.ink} />
+            <HeadP c={[48, -190]} mood={md} bow={bow} male={male} tilt={8} />
+            <Limb p={[[40, -120], [92, -30], [112, 56]]} c={S} w={30} />
+          </>
+        );
+      } else if (act === "rope") {
+        const ph = t * 6;
+        const j = Math.abs(Math.sin(ph));
+        const cy = 560 * Math.cos(ph);
+        g = (
+          <>
+            <ellipse cx={0} cy={278} rx={130 - 40 * j} ry={14 - 4 * j} fill="rgba(0,0,0,0.12)" />
+            <path d={`M-92,-6 Q0,${cy} 92,-6`} fill="none" stroke="#ef4444" strokeWidth={8} strokeLinecap="round" />
+            <g transform={`translate(0 ${-48 * j})`}>
+              <Limb p={[[-28, 25], [-34, 130], [-30, 230 - 20 * j]]} c={PANTS} w={40} /><Shoe p={[-30, 230 - 20 * j]} dir={-1} />
+              <Limb p={[[28, 25], [34, 130], [30, 230 - 20 * j]]} c={PANTS} w={40} /><Shoe p={[30, 230 - 20 * j]} />
+              <Torso cx={0} top={-165} col={shirt} />
+              <HeadP c={[0, -218]} mood={j > 0.6 ? "surprised" : md} bow={bow} male={male} />
+              <Limb p={[[-56, -140], [-98, -70], [-92, -6]]} c={SD} w={28} />
+              <Limb p={[[56, -140], [98, -70], [92, -6]]} c={S} w={28} />
+              <circle cx={-92} cy={-6} r={11} fill={CC.ink} /><circle cx={92} cy={-6} r={11} fill={CC.ink} />
+            </g>
+          </>
+        );
+      } else if (act === "phone") {
+        const tw = 4 * Math.sin(t * 3);
+        g = (
+          <>
+            {shadow}
+            {standLegs()}
+            <Torso cx={0} top={-165} col={shirt} rot={2} />
+            <Limb p={[[-56, -140], [-72, -60], [-62, 16]]} c={SD} w={28} />
+            <HeadP c={[4, -214]} mood={md === "happy" ? "think" : md} bow={bow} male={male} tilt={14} />
+            <rect x={36} y={-132} width={64} height={104} rx={12} fill="#1f2937" stroke="#fff" strokeWidth={4} transform="rotate(-12 68 -80)" />
+            <rect x={43} y={-124} width={50} height={86} rx={6} fill="#9fd3ff" opacity={0.55 + 0.25 * Math.sin(t * 4)} transform="rotate(-12 68 -80)" />
+            <Limb p={[[54, -140], [86, -50], [58 + tw, -60]]} c={S} w={30} />
+            {[0, 1, 2].map((i) => {
+              const u = (t * 0.7 + i / 3) % 1;
+              return <Heart key={i} x={110 + 30 * i + 12 * Math.sin(t * 3 + i)} y={-130 - 130 * u} s={0.9} c={["#ff4d6d", "#ffb020", "#4fa8f0"][i]} o={1 - u} />;
+            })}
+          </>
+        );
+      } else if (act === "shop") {
+        const sp = 5, ph = Math.sin(t * sp);
+        const bob = -4 * Math.abs(Math.cos(t * sp));
+        const hip: Pt = [0, 25];
+        const leg = (k: number): Pt[] => {
+          const th = 0.38 * k;
+          const kn = add(hip, 110, th);
+          return [hip, kn, add(kn, 115, th - (0.15 + 0.4 * Math.max(0, -k)))];
+        };
+        const A = leg(ph), B = leg(-ph);
+        g = (
+          <>
+            {shadow}
+            <g transform={`translate(0 ${bob})`}>
+              <Limb p={B} c="#26324a" w={40} /><Shoe p={B[2]} />
+              <Torso cx={0} top={-165} col={shirt} />
+              <Limb p={A} c={PANTS} w={40} /><Shoe p={A[2]} />
+              <Limb p={[[-52, -140], [-70, -70], [-50 - 14 * ph, -8]]} c={SD} w={28} />
+              <HeadP c={[8, -218]} mood={md} bow={bow} male={male} />
+              <g transform={`translate(104 ${30 + 6 * Math.sin(t * sp * 2)}) rotate(${6 * ph})`}>
+                {[[-30, WC.leaf], [0, "#ff6a5a"], [30, "#ffc531"]].map(([cx, c], i) => <circle key={i} cx={cx as number} cy={-18} r={20} fill={c as string} stroke={CC.ink} strokeWidth={4} />)}
+                <path d="M-56,-8 H56 L42,70 H-42 Z" fill="#c8a27a" stroke={CC.ink} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-44,20 H44 M-34,44 H34" stroke="#a9825a" strokeWidth={4} />
+                <path d="M-56,-8 Q0,-110 56,-8" fill="none" stroke={CC.ink} strokeWidth={6} />
+              </g>
+              <Limb p={[[56, -140], [88, -70], [104, -52]]} c={S} w={30} />
+            </g>
+          </>
+        );
+      } else if (act === "stretch") {
+        const sw = 7 * Math.sin(t * 1.6);
+        g = (
+          <>
+            {shadow}
+            {standLegs()}
+            <g transform={`rotate(${sw} 0 25)`}>
+              <Torso cx={0} top={-165} col={shirt} />
+              <Limb p={[[-54, -145], [-70, -235], [-22, -320]]} c={SD} w={30} />
+              <Limb p={[[54, -145], [70, -235], [22, -320]]} c={S} w={30} />
+              <HeadP c={[0, -218]} mood={md} bow={bow} male={male} tilt={-sw * 0.5} />
+            </g>
+            {[[-130, -200], [140, -150], [110, -280]].map(([cx, cy], i) => (
+              <path key={i} transform={`translate(${cx} ${cy + 6 * Math.sin(t * 3 + i)}) scale(${0.7 + 0.3 * Math.sin(t * 3 + i)})`} d="M0,-22 L6,-6 L22,0 L6,6 L0,22 L-6,6 L-22,0 L-6,-6 Z" fill="#ffd84a" />
+            ))}
+          </>
+        );
+      }
+      return (
+        <div style={{ position: "relative", width: 520, height: label ? 700 : 640 }}>
+          <svg width={520} height={640} viewBox="-260 -340 520 640" style={{ overflow: "visible" }}>
+            {g}
+          </svg>
+          {label ? <Tag t={t} x={260} y={668} text={label} dark color={nc(color, CC.ink)} size={34} /> : null}
+        </div>
+      );
+    }}
+  </Frame>
+);

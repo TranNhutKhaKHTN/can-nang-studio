@@ -50,6 +50,8 @@ main{margin-left:228px;flex:1;padding:26px 32px 60px;max-width:1500px}
 .step{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
 .step b.num{flex:none;width:24px;height:24px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600;background:#eef1f7;color:var(--soft);white-space:nowrap}
+select.sttag{appearance:none;-webkit-appearance:none;border:0;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.kpi .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:currentColor}
 .b-err{background:#fde8ea;color:var(--red)}.b-law{background:#fff2d9;color:var(--amber)}.b-ok{background:#e3f6ea;color:var(--green)}.b-acc{background:var(--accent2);color:var(--accent)}
 .st-idea{background:#eef1f7;color:#69738a}.st-script{background:#efe8ff;color:#6a4cf5}.st-approved{background:#e0f3ff;color:#0b7fc0}.st-rendered{background:#fff2d9;color:#b57400}.st-in_series{background:#e3f6ea;color:#16a34a}.st-posted{background:#16a34a;color:#fff}
 .rep{font-size:13px;margin-top:10px}
@@ -59,11 +61,18 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;color:var(--soft);font-weight:600;background:#fafbfd;position:sticky;top:0}
 tr.click:hover td{background:#f7f9ff;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.vcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.vcard video{width:100%;aspect-ratio:9/16;background:#000;display:block}
-.vcard .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.vcard .t{font-weight:700;font-size:13.5px;line-height:1.3}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.vcard{position:relative;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vcard video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:cover;cursor:pointer}
+.vcard .ep{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:10px;pointer-events:none}
+.vcard .dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#9aa3b5;border:2px solid #fff;pointer-events:none}
+.vcard .dot.ok{background:#16a34a}.vcard .dot.warn{background:#f59e0b}
+.vcard .body{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;display:flex;flex-direction:column;gap:5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.88) 38%);opacity:0;transform:translateY(8px);transition:.15s;pointer-events:none}
+.vcard:hover .body{opacity:1;transform:none;pointer-events:auto}
+.vcard .body .muted{color:#cfd6e6}.vcard .body a{color:#9cc2ff}
+.vcard .t{font-weight:700;font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vcard .body button{padding:4px 8px;font-size:12px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .lib .it{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
 .lib .it:hover{border-color:var(--accent)}
@@ -189,6 +198,7 @@ pre.log{background:#0f1526;color:#cfe0ff;border-radius:10px;padding:12px;font-si
       <div class="grow"></div>
       <button id="eSave">💾 Lưu + kiểm tra</button>
       <button id="ePreview">🖼️ Xem trước cảnh</button>
+      <button id="eWatch">▶ Xem full video</button>
       <button class="pri" id="eBuild">🎬 Tạo video</button>
     </div>
     <div class="rep" id="eRep"></div>
@@ -224,7 +234,13 @@ pre.log{background:#0f1526;color:#cfe0ff;border-radius:10px;padding:12px;font-si
 
 <!-- ============ KẾ HOẠCH ============ -->
 <section class="page" id="p-plan">
-  <div class="row"><h1 class="grow">Kế hoạch & tiến độ</h1><select id="plProfile"></select></div>
+  <div class="row"><h1 class="grow">Kế hoạch & tiến độ</h1><button id="plBatch">⚡ Làm hàng loạt</button><select id="plProfile"></select></div>
+  <div class="card" id="plBatchBox" style="display:none">
+    <div class="row">Từ tập <input id="bFrom" type="number" min="1" style="width:80px"> đến tập <input id="bTo" type="number" min="1" style="width:80px">
+      <button id="bStart">▶ Bắt đầu</button><button class="ghost" id="bStop" style="display:none">⏹ Dừng sau tập này</button></div>
+    <p class="muted small">Làm lần lượt từng tập: đọc giọng → render → đưa vào series, xong tập này tự làm tập kế tiếp. Chỉ làm những tập đã có file config (dự án); tập chưa có config hoặc đã vào series sẽ được bỏ qua. Giữ Studio mở.</p>
+    <div id="bStatus" class="small"></div>
+  </div>
   <div class="kpis" id="plKpis"></div>
   <div class="card" style="padding:0;overflow:auto;max-height:calc(100vh - 230px)"><table id="plTable"></table></div>
 </section>
@@ -272,6 +288,12 @@ pre.log{background:#0f1526;color:#cfe0ff;border-radius:10px;padding:12px;font-si
   <pre class="log" id="pubLog" style="display:none"></pre>
 </div></div>
 
+<!-- modal xem full video -->
+<div class="modal" id="vidModal" onclick="if(event.target===this)closeVideo()"><div class="box" style="width:fit-content;max-width:100%;background:#0b1020;color:#fff">
+  <div class="row"><h2 class="grow" id="vidTitle" style="color:#fff;font-size:16px"></h2><button class="ghost" onclick="closeVideo()">✕</button></div>
+  <video id="vidPlayer" controls playsinline style="display:block;height:min(82vh,900px);max-width:100%;margin-top:10px;border-radius:10px;background:#000"></video>
+</div></div>
+
 <!-- modal thư viện -->
 <div class="modal" id="libModal"><div class="box">
   <div class="row"><h2 class="grow" id="lmTitle"></h2><button class="ghost" onclick="closeModal('libModal')">✕</button></div>
@@ -302,6 +324,12 @@ async function api(path, body) {
 function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), ms); }
 async function copy(text, msg = "Đã copy") { await navigator.clipboard.writeText(text); toast(msg); }
 function closeModal(id) { $("#" + id).classList.remove("on"); }
+function watchVideo(src, poster, title) {
+  const v = $("#vidPlayer"); v.poster = poster || ""; v.src = src; $("#vidTitle").textContent = title || "";
+  $("#vidModal").classList.add("on"); v.play().catch(() => {});
+}
+function closeVideo() { const v = $("#vidPlayer"); v.pause(); v.removeAttribute("src"); v.load(); closeModal("vidModal"); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#vidModal").classList.contains("on")) closeVideo(); });
 const stBadge = (s) => `<span class="badge st-${s}">${esc(META.statusVi[s] || s)}</span>`;
 function profOpts(sel, withAll) { sel.innerHTML = (withAll ? '<option value="">Mọi series</option>' : "") + Object.entries(META.profiles).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join(""); }
 function repHtml(r) {
@@ -456,6 +484,7 @@ async function loadPreview(cachedOnly) {
   } catch (e) { $("#ePrevNote").textContent = "xem trước lỗi: " + e.message; }
 }
 $("#eSave").onclick = () => saveProject().then(() => toast("Đã lưu")).catch((e) => toast(e.message, 5000));
+$("#eWatch").onclick = () => CUR && CUR.output ? watchVideo(CUR.output.video, CUR.output.thumb, (CUR.ep != null ? "Tập " + CUR.ep + " · " : "") + CUR.title) : toast("Chưa có video — bấm 🎬 Tạo video trước", 4000);
 $("#ePreview").onclick = () => saveProject().then(() => loadPreview()).catch((e) => toast(e.message, 5000));
 $("#eBuild").onclick = async () => {
   try { const r = await saveProject(); if (r.report.errors.length) return toast("Còn lỗi, chưa tạo video được"); await api("/api/build", { slug: CUR.slug }); toast("Đã thêm vào hàng đợi"); refreshCounts(); } catch (e) { toast(e.message, 5000); }
@@ -479,7 +508,8 @@ async function loadOutputs() {
   const rows = OUTS.filter((p) => !f || p.profile === f);
   $("#outGrid").innerHTML = rows.map((p) => {
     const pub = p.published ? (p.published.stale ? '<span class="badge b-law">⚠ render lại, cần đưa lại</span>' : `<span class="badge b-ok">✓ ${esc(p.published.dir)}</span>`) : '<span class="badge">chưa vào series</span>';
-    return `<div class="vcard"><video src="${p.output.video}" poster="${p.output.thumb}" controls preload="none"></video><div class="body"><div class="t">${p.ep != null ? "Tập " + p.ep + " · " : ""}${esc(p.title)}</div><div class="muted small">${esc(META.profiles[p.profile]?.name || "")} · ${p.output.duration}s · ${p.output.at}</div><div>${pub}</div><div class="row" style="margin-top:auto"><button class="pri" onclick="openPublish('${p.slug}')">📤 ${p.published ? "Đưa lại" : "Đưa vào series"}</button><a href="#project/${p.slug}">Sửa</a><a href="${p.output.video.split("?")[0]}" download>Tải</a></div></div></div>`;
+    const dot = p.published ? (p.published.stale ? "warn" : "ok") : "";
+    return `<div class="vcard"><video src="${p.output.video}" poster="${p.output.thumb}" preload="none" onclick="this.paused?this.play():this.pause()"></video><span class="ep">${p.ep != null ? "Tập " + p.ep : "—"}</span><span class="dot ${dot}"></span><div class="body"><div class="t">${esc(p.title)}</div><div class="muted small">${p.output.duration}s · ${p.output.at}</div><div>${pub}</div><div class="row" style="gap:6px"><button onclick="watchVideo('${p.output.video}','${p.output.thumb}','${esc((p.ep != null ? "Tập " + p.ep + " · " : "") + p.title).replace(/'/g, "&#39;")}')">▶ Xem full</button><button class="pri" onclick="openPublish('${p.slug}')">📤 ${p.published ? "Đưa lại" : "Đưa vào series"}</button><a href="#project/${p.slug}">Sửa</a><a href="${p.output.video.split("?")[0]}" download>Tải</a></div></div></div>`;
   }).join("") || '<p class="muted">Chưa có video nào.</p>';
 }
 $("#oProfile").onchange = loadOutputs;
@@ -522,16 +552,37 @@ async function loadPlan() {
   const n = (s) => eps.filter((e) => e.status === s).length;
   const done = eps.filter((e) => ["in_series", "posted"].includes(e.status)).length;
   $("#plKpis").innerHTML = `<div class="kpi ${PLFILTER === "" ? "on" : ""}" onclick="PLFILTER='';loadPlan()"><span class="muted small">Tổng</span><b>${done}/${eps.length}</b><div class="bar" style="background:#e3e7f0"><i style="width:${(100 * done) / Math.max(1, eps.length)}%"></i></div></div>` +
-    META.statuses.map((s) => `<div class="kpi ${PLFILTER === s ? "on" : ""}" onclick="PLFILTER='${s}';loadPlan()"><span class="muted small">${META.statusVi[s]}</span><b>${n(s)}</b></div>`).join("");
+    META.statuses.map((s) => `<div class="kpi ${PLFILTER === s ? "on" : ""}" onclick="PLFILTER='${s}';loadPlan()"><span class="small st-${s}" style="padding:1px 8px;border-radius:10px;font-weight:700">${META.statusVi[s]}</span><b>${n(s)}</b></div>`).join("");
   const rows = eps.filter((e) => !PLFILTER || e.status === PLFILTER);
   $("#plTable").innerHTML = `<tr><th>#</th><th>Chủ đề</th><th>Nhóm</th><th>Hook</th><th>Hình gợi ý</th><th>Kết</th><th>Trạng thái</th><th>Video</th><th>Ghi chú</th><th></th></tr>` +
     rows.map((e) => `<tr><td><b>${String(e.ep).padStart(2, "0")}</b></td><td style="min-width:220px"><b>${esc(e.title)}</b><div class="muted small">${esc(e.origin)}</div></td><td>${esc(e.group)}</td><td class="small" style="min-width:180px">${esc(e.hook)}</td><td class="small"><code>${esc(e.shapes)}</code></td><td class="small">${esc(e.ending)}</td>
-      <td><select onchange="setPlan(${e.ep},{status:this.value})">${META.statuses.map((s) => `<option value="${s}" ${s === e.status ? "selected" : ""}>${META.statusVi[s]}</option>`).join("")}</select></td>
+      <td><select class="sttag st-${e.status}" onchange="setPlan(${e.ep},{status:this.value})">${META.statuses.map((s) => `<option value="${s}" ${s === e.status ? "selected" : ""}>${META.statusVi[s]}</option>`).join("")}</select></td>
       <td class="small">${e.slug ? (OUTS_SLUGS.has(e.slug) ? `<a href="#project/${e.slug}">${esc(e.slug)}</a>` : esc(e.slug)) : ""}</td>
       <td><input value="${esc(e.notes || "")}" onchange="setPlan(${e.ep},{notes:this.value})" style="width:150px"></td>
       <td>${e.status === "idea" ? `<button class="small" onclick="writeEp(${e.ep})">✍️ Viết</button>` : ""}</td></tr>`).join("");
 }
-let OUTS_SLUGS = new Set();
+let OUTS_SLUGS = new Set(), BTIMER = null;
+$("#plBatch").onclick = () => {
+  const box = $("#plBatchBox"); box.style.display = box.style.display === "none" ? "" : "none";
+  if (!$("#bFrom").value && PLAN) { const nx = PLAN.episodes.find((e) => e.status === "idea"); if (nx) { $("#bFrom").value = nx.ep; $("#bTo").value = nx.ep + 4; } }
+  batchPoll();
+};
+$("#bStart").onclick = async () => {
+  const a = +$("#bFrom").value, b = +$("#bTo").value;
+  if (!a || !b) return toast("Nhập tập bắt đầu và tập kết thúc");
+  if (!confirm(`Làm lần lượt tập ${Math.min(a, b)} → ${Math.max(a, b)}? Chỉ tập đã có config được làm.`)) return;
+  try { await api("/api/batch/start", { profile: $("#plProfile").value, start: a, end: b }); batchPoll(); } catch (e) { toast(e.message, 5000); }
+};
+$("#bStop").onclick = async () => { await api("/api/batch/stop", {}); toast("Sẽ dừng sau tập đang làm"); };
+async function batchPoll() {
+  clearTimeout(BTIMER);
+  const s = await api("/api/batch");
+  $("#bStart").disabled = s.running; $("#bStop").style.display = s.running ? "" : "none";
+  $("#bStatus").innerHTML = (s.running ? `<b>Đang làm tập ${s.cur ?? "…"}</b> (${s.start}–${s.end}) · ${esc(s.step)}<br>` : (s.results.length ? "<b>Đã chạy xong.</b><br>" : "")) +
+    s.results.map((r) => `${r.ok ? "✅" : "❌"} Tập ${r.ep}: ${esc(r.msg)}`).join("<br>");
+  if (s.running) { BTIMER = setTimeout(batchPoll, 3000); if (PLAN) loadPlan(); }
+}
+
 async function setPlan(ep, patch) { await api("/api/plan", { profile: $("#plProfile").value, ep, patch }); toast("Đã lưu kế hoạch"); loadPlan(); }
 function writeEp(ep) { $("#cProfile").value = $("#plProfile").value; sessionStorage.setItem("wantEp", ep); location.hash = "create"; loadEps(); }
 $("#plProfile").onchange = () => { PLFILTER = ""; loadPlan(); };

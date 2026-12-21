@@ -11,8 +11,8 @@
   "music": { "file": "music/nhac-nen-goc.mp3", "from": 6, "volume": 0.07 },
   "intro": null,
   "introCfg": { "line1": "SỨC KHỎE", "line2": "CÂN NẶNG", "tag": "KIẾN THỨC GIẢM CÂN KHOA HỌC", "music": "brand/intro.wav" },
-  "outro": { "name": "HỒNG CHÂU", "role": "SỨC KHỎE & CÂN NẶNG", "phone": "081 81 027 27", "cta": "Gọi hoặc nhắn tin để được tư vấn", "follow": "THEO DÕI ĐỂ XEM TẬP TIẾP THEO", "avatar": "brand/hong-chau.png", "music": "brand/outro.wav" },
-  "upload": { "dir": "series-suc-khoe-can-nang", "seriesName": "Sức Khỏe & Cân Nặng", "titleSuffix": "| Sức Khỏe & Cân Nặng", "chungChung": "#GiamCanKhoaHoc", "fbSeries": "📚 Series \"Sức Khỏe & Cân Nặng\" cùng Hồng Châu", "descFooter": "📚 Series \"Sức Khỏe & Cân Nặng\" cùng Hồng Châu\n📞 Liên hệ tư vấn: 081 81 027 27\nℹ️ Thông tin tham khảo, không thay thế tư vấn của bác sĩ." },
+  "outro": { "name": "HỒNG CHÂU", "role": "SỨC KHỎE & CÂN NẶNG", "follow": "THEO DÕI ĐỂ XEM TẬP TIẾP THEO", "avatar": "brand/hong-chau.png", "music": "brand/outro.wav" },
+  "upload": { "dir": "series-suc-khoe-can-nang", "seriesName": "Sức Khỏe & Cân Nặng", "titleSuffix": "| Sức Khỏe & Cân Nặng", "chungChung": "#GiamCanKhoaHoc", "fbSeries": "📚 Series \"Sức Khỏe & Cân Nặng\" cùng Hồng Châu", "descFooter": "📚 Series \"Sức Khỏe & Cân Nặng\" cùng Hồng Châu\nℹ️ Thông tin tham khảo, không thay thế tư vấn của bác sĩ." },
   "plan": "plans/hong-chau.json"
  },
  "quan-ly-can-nang": {

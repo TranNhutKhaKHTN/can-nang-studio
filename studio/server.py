@@ -288,6 +288,55 @@ def enqueue(slugs):
     return list(QUEUE)
 
 
+# ---------------------------------------------------------------- làm hàng loạt
+BATCH = {"running": False, "stop": False, "profile": "", "start": 0, "end": 0, "cur": None, "step": "", "results": []}
+
+
+def batch_run(prof_id, a, b):
+    try:
+        for ep in range(a, b + 1):
+            if BATCH["stop"]:
+                break
+            BATCH["cur"], BATCH["step"] = ep, "Chuẩn bị"
+            cands = [p for p in all_projects() if p.get("ep") == ep and (p.get("profile") or DEFAULT_PROFILE) == prof_id]
+            if not cands:
+                BATCH["results"].append({"ep": ep, "ok": True, "msg": "Bỏ qua (chưa có file config)", "skip": True})
+                continue
+            cands.sort(key=lambda p: p.get("created", ""))
+            p = cands[-1]
+            slug = p["slug"]
+            if p.get("published") and not p["published"].get("stale"):
+                BATCH["results"].append({"ep": ep, "ok": True, "slug": slug, "msg": "Bỏ qua (đã vào series)", "skip": True})
+                continue
+            try:
+                if not p.get("output"):
+                    while building():
+                        time.sleep(3)
+                    BATCH["step"] = "Đọc giọng + render"
+                    bj = run_job(Job("build", slug), lambda j: job_build(j, {"slug": slug}), sync=True)
+                    if bj.status != "done":
+                        raise RuntimeError(bj.step)
+                if BATCH["stop"]:
+                    raise RuntimeError("Đã dừng")
+                BATCH["step"] = "Đưa vào series"
+                r = do_publish(slug)
+                BATCH["results"].append({"ep": ep, "ok": True, "slug": slug, "msg": "Xong, đã vào series" if r.get("ok") else "Đã render, đưa series báo lỗi"})
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                BATCH["results"].append({"ep": ep, "ok": False, "msg": str(e)[:200]})
+    finally:
+        BATCH.update(running=False, cur=None, step="")
+
+
+def batch_start(prof_id, a, b):
+    if BATCH["running"]:
+        raise RuntimeError("Đang có lượt làm hàng loạt chạy")
+    if a > b:
+        a, b = b, a
+    BATCH.update(running=True, stop=False, profile=prof_id, start=a, end=b, cur=None, step="", results=[])
+    threading.Thread(target=batch_run, args=(prof_id, a, b), daemon=True).start()
+
+
 # ---------------------------------------------------------------- AI trên máy (claude -p) — tuỳ chọn
 def call_claude(job, prompt):
     claude = shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
@@ -571,6 +620,15 @@ def project_summary(p):
             "errors": len(r["errors"]), "warnings": len(r["warnings"]), "law": len(r["law"])}
 
 
+def ep_key(x):
+    ep = x.get("ep")
+    try:
+        ep = int(ep)
+    except (TypeError, ValueError):
+        ep = None
+    return (x.get("profile") or "", ep is None, ep or 0, x.get("updated") or "")
+
+
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -600,7 +658,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 row = ep_row(prof, q.get("ep"))
                 return self.send_json({"prompt": check.build_prompt(prof, q.get("content") or default_content(row), row)})
             if path == "/api/projects":
-                return self.send_json(sorted([project_summary(p) for p in all_projects()], key=lambda x: x.get("updated") or "", reverse=True))
+                return self.send_json(sorted([project_summary(p) for p in all_projects()], key=ep_key))
             if path.startswith("/api/project/"):
                 p = load(path.split("/")[-1])
                 return self.send_json({"project": p, "report": report(p)})
@@ -608,6 +666,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 prof = q.get("profile") or DEFAULT_PROFILE
                 plan = series.sync_plan(prof, check.profiles()[prof], all_projects())
                 return self.send_json(plan)
+            if path == "/api/batch":
+                return self.send_json(BATCH)
             if path == "/api/outputs":
                 outs = []
                 for p in all_projects():
@@ -616,7 +676,7 @@ class H(http.server.BaseHTTPRequestHandler):
                         s["meta"] = p["cfg"].get("meta") or series.draft_meta(p["cfg"], profile_of(p), p.get("ep"))
                         s["metaDraft"] = not p["cfg"].get("meta")
                         outs.append(s)
-                return self.send_json(sorted(outs, key=lambda x: x["output"].get("at") or "", reverse=True))
+                return self.send_json(sorted(outs, key=ep_key))
             if path == "/api/jobs":
                 return self.send_json({"jobs": [j.json() for j in list(JOBS.values())[-15:]][::-1], "queue": list(QUEUE)})
             if path.startswith("/api/job/"):
@@ -712,6 +772,15 @@ class H(http.server.BaseHTTPRequestHandler):
                     save(p)
                 r = do_publish(b["slug"], b.get("ep"), b.get("meta"), log=logs.append)
                 return self.send_json({**r, "log": logs})
+            if path == "/api/batch/start":
+                try:
+                    batch_start(b.get("profile") or DEFAULT_PROFILE, int(b["start"]), int(b["end"]))
+                except RuntimeError as e:
+                    return self.send_json({"error": str(e)}, 409)
+                return self.send_json(BATCH)
+            if path == "/api/batch/stop":
+                BATCH["stop"] = True
+                return self.send_json(BATCH)
             if path == "/api/plan":
                 prof_id = b.get("profile") or DEFAULT_PROFILE
                 prof = check.profiles()[prof_id]
