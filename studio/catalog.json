@@ -1359,7 +1359,7 @@
       "t": "food",
       "group": "food",
       "name": "Món ăn / đồ uống",
-      "desc": "1 món lẻ (50 loại). Cũ: sữa chua, trứng, bia, nước lọc, rượu vang, đồ chiên, bát cơm, miếng thịt, bánh ngọt, cá, sữa (hộp), gà (đùi), salad, củ cải, cà rốt, súp lơ xanh, táo, chuối, bánh mì, tô mì/phở. Mới: oat=yến mạch (bát); brownrice=cơm gạo lứt (hạt nâu, khác \"rice\" là cơm trắng); bean=đậu (quả đậu xanh); tofu=đậu hũ; potato=khoai tây; sweetpotato=khoai lang; corn=bắp ngô; tomato=cà chua; cucumber=dưa leo; pumpkin=bí đỏ; mushroom=nấm; orange=cam; grape=nho; avocado=bơ; watermelon=dưa hấu; shrimp=tôm; nuts=hạt dinh dưỡng (bát); sausage=giò/chả; banhchung=bánh chưng; springroll=nem rán; jam=mứt Tết (khay); seeds=hạt dưa (bát); juice=nước ép (chai); soda=nước ngọt có ga (lon); coffee=cà phê; chocolate=sô-cô-la; icecream=kem; shake=ly lắc thay thế bữa ăn; granola=granola (hũ); soup=súp. off = gạch chéo",
+      "desc": "1 món lẻ (55 loại). Cũ: sữa chua, trứng, bia, nước lọc, rượu vang, đồ chiên, bát cơm, miếng thịt, bánh ngọt, cá, sữa (hộp), gà (đùi), salad, củ cải, cà rốt, súp lơ xanh, táo, chuối, bánh mì, tô mì/phở. Mới: oat=yến mạch (bát); brownrice=cơm gạo lứt (hạt nâu, khác \"rice\" là cơm trắng); bean=đậu (quả đậu xanh); tofu=đậu hũ; potato=khoai tây; sweetpotato=khoai lang; corn=bắp ngô; tomato=cà chua; cucumber=dưa leo; pumpkin=bí đỏ; mushroom=nấm; orange=cam; grape=nho; avocado=bơ; watermelon=dưa hấu; shrimp=tôm; nuts=hạt dinh dưỡng (bát); sausage=giò/chả; banhchung=bánh chưng; springroll=nem rán; jam=mứt Tết (khay); seeds=hạt dưa (bát); juice=nước ép (chai); soda=nước ngọt có ga (lon); coffee=cà phê; chocolate=sô-cô-la; icecream=kem; shake=ly lắc thay thế bữa ăn; granola=granola (hũ); soup=súp. off = gạch chéo; wholebread = bánh mì nguyên cám (lát nâu có hạt), cereal = bát ngũ cốc ăn sáng; tea=trà (tách, Tết tiếp khách); pickle=dưa góp/dưa hành (bát); friedbanh=bánh chưng rán (miếng chiên vàng); salt=hũ muối",
       "params": {
         "kind": {
           "type": "enum",
@@ -1414,7 +1414,13 @@
             "shake",
             "granola",
             "soup",
-            "brownrice"
+            "brownrice",
+            "wholebread",
+            "cereal",
+            "tea",
+            "pickle",
+            "friedbanh",
+            "salt"
           ]
         },
         "label": {
@@ -1790,6 +1796,288 @@
           "Cam kết số kg",
           "Giả danh bác sĩ"
         ]
+      }
+    },
+    {
+      "t": "abs",
+      "group": "inside",
+      "name": "Tách cơ bụng",
+      "desc": "thân bụng nhìn thẳng, 2 bó cơ thẳng bụng, khe giữa rộng ra theo gap; zip=true vẽ như khóa kéo bị hở (ẩn dụ 'áo khóa kéo'). Dùng cho tập bụng sau sinh",
+      "params": {
+        "gap": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 0.7,
+          "anim": true,
+          "desc": "độ rộng khe giữa 0→1"
+        },
+        "zip": {
+          "type": "boolean",
+          "default": false,
+          "desc": "vẽ khóa kéo hở"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "gap": 0.8,
+        "zip": false
+      }
+    },
+    {
+      "t": "doctor",
+      "group": "char",
+      "name": "Bác sĩ áo blouse",
+      "desc": "bác sĩ áo blouse trắng, ống nghe; fake=true thêm huy hiệu '?' đỏ (người xưng bác sĩ để bán hàng). Dùng khi nói đi khám / bác sĩ",
+      "params": {
+        "fake": {
+          "type": "boolean",
+          "default": false
+        },
+        "label": {
+          "type": "string"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "fake": false,
+        "label": "BÁC SĨ"
+      }
+    },
+    {
+      "t": "pills",
+      "group": "habit",
+      "name": "Lọ viên uống",
+      "desc": "lọ viên uống/thực phẩm bổ sung có nhãn chữ; warn=true viền dấu ≠ đỏ. Dùng cho tập thực phẩm bổ sung, 'thuốc'",
+      "params": {
+        "label": {
+          "type": "string",
+          "desc": "chữ trên nhãn, ≤ 8 ký tự"
+        },
+        "warn": {
+          "type": "boolean",
+          "default": false
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "label": "BỔ SUNG",
+        "warn": true
+      }
+    },
+    {
+      "t": "browser",
+      "group": "mark",
+      "name": "Trình duyệt tra cứu",
+      "desc": "cửa sổ trình duyệt: url, ô tìm gõ dần theo p, kết quả thẻ xanh 'ĐÃ CÔNG BỐ' (found=true) hoặc đỏ 'KHÔNG TÌM THẤY' (found=false). Dùng cho tập kiểm tra sản phẩm trên vfa.gov.vn",
+      "params": {
+        "url": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string",
+          "desc": "≤ 20 ký tự"
+        },
+        "found": {
+          "type": "boolean",
+          "default": true
+        },
+        "okText": {
+          "type": "string"
+        },
+        "badText": {
+          "type": "string"
+        },
+        "p": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "anim": true,
+          "desc": "tiến độ gõ rồi hiện kết quả"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "url": "vfa.gov.vn",
+        "query": "tên sản phẩm",
+        "found": false
+      }
+    },
+    {
+      "t": "buffet",
+      "group": "food",
+      "name": "Bàn tiệc buffet",
+      "desc": "5 khay (RAU, ĐẠM, CƠM/MÌ, NGỌT, BIA) hiện dần theo p; hl=[chỉ số khay khoanh xanh], bad=[chỉ số khay khoanh đỏ] (0=rau 1=đạm 2=cơm/mì 3=ngọt 4=bia). Dùng cho tập tiệc tất niên",
+      "params": {
+        "hl": {
+          "type": "list",
+          "desc": "vd [0,1]"
+        },
+        "bad": {
+          "type": "list",
+          "desc": "vd [3,4]"
+        },
+        "p": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "anim": true
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "hl": [
+          0,
+          1
+        ],
+        "bad": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "t": "house",
+      "group": "habit",
+      "name": "Xây nhà (xi măng & gạch)",
+      "desc": "ẩn dụ xây nhà: chồng bao xi măng + tường gạch cao dần theo bricks 0→1. Dùng cho ví dụ thiếu đạm (gạch) chỉ có béo ngọt (xi măng)",
+      "params": {
+        "bricks": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 1,
+          "anim": true,
+          "desc": "độ cao tường gạch"
+        },
+        "cement": {
+          "type": "string"
+        },
+        "brick": {
+          "type": "string"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "bricks": 0.5
+      }
+    },
+    {
+      "t": "fireworks",
+      "group": "mark",
+      "name": "Pháo hoa giao thừa",
+      "desc": "nền trời đêm, pháo hoa nổ lặp; text = dòng chữ vàng bên dưới. Dùng cho giao thừa, năm mới",
+      "params": {
+        "text": {
+          "type": "string"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "text": "CHÚC MỪNG NĂM MỚI"
+      }
+    },
+    {
+      "t": "moto",
+      "group": "habit",
+      "name": "Xe máy",
+      "desc": "xe máy nhìn ngang. load 0→1 = chất hàng chồng cao, xe võng (ẩn dụ bụng quá tải); idle=true = nổ máy đứng yên bốc khói (ẩn dụ ngồi mãi không vận động)",
+      "params": {
+        "load": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "default": 0,
+          "anim": true
+        },
+        "idle": {
+          "type": "boolean",
+          "default": false
+        },
+        "label": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "load": 0.75
+      }
+    },
+    {
+      "t": "dinner",
+      "group": "food",
+      "name": "Bàn ăn tối 2 người",
+      "desc": "bàn hẹn hò: nến, hoa hồng, 2 đĩa, 2 ly; shared=true thêm 1 phần tráng miệng chia đôi. Dùng cho Valentine, đi ăn ngoài",
+      "params": {
+        "shared": {
+          "type": "boolean",
+          "default": false
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "shared": true
+      }
+    },
+    {
+      "t": "glucose",
+      "group": "measure",
+      "name": "Máy đo đường huyết",
+      "desc": "máy đo đường huyết, số mmol/L chạy lên value; màu xanh/vàng/đỏ theo mức. Dùng cho tập kiểm tra sức khỏe, đường huyết",
+      "params": {
+        "value": {
+          "type": "number",
+          "default": 5.4,
+          "desc": "mmol/L"
+        },
+        "countAt": {
+          "type": "time"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sc": {
+          "type": "number",
+          "default": 1
+        }
+      },
+      "sample": {
+        "value": 7.2
       }
     }
   ]

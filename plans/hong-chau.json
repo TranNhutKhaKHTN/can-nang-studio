@@ -568,7 +568,7 @@
    "leadTo": "Tăng cân",
    "date": "21/01/2027",
    "next": "Đường ẩn trong đồ ăn \"healthy\"",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-tang-can-dung-cach-tang-co-khong",
    "notes": ""
   },
@@ -586,7 +586,7 @@
    "leadTo": "Giảm cân",
    "date": "22/01/2027",
    "next": "Bia rượu cuối năm và vòng bụng",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-duong-an-trong-do-an-healthy",
    "notes": ""
   },
@@ -604,7 +604,7 @@
    "leadTo": "Giảm cân",
    "date": "23/01/2027",
    "next": "Sau 35 tuổi nên đo 4 chỉ số này",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-bia-ruou-cuoi-nam-va-vong-bung",
    "notes": ""
   },
@@ -622,7 +622,7 @@
    "leadTo": "Giảm cân",
    "date": "24/01/2027",
    "next": "Bữa sáng 5 phút cho người bận",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-sau-35-tuoi-nen-do-4-chi",
    "notes": ""
   },
@@ -640,7 +640,7 @@
    "leadTo": "Thay thế bữa ăn",
    "date": "25/01/2027",
    "next": "Bụng sau sinh vẫn phồng: có thể là tách cơ bụng",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-bua-sang-5-phut-cho-nguoi-ban",
    "notes": ""
   },
@@ -658,7 +658,7 @@
    "leadTo": "Coaching",
    "date": "26/01/2027",
    "next": "Ăn chậm 20 phút: mẹo đơn giản ít người làm",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-bung-sau-sinh-van-phong-co-the",
    "notes": ""
   },
@@ -676,7 +676,7 @@
    "leadTo": "Giảm cân",
    "date": "27/01/2027",
    "next": "Cách nhận ra quảng cáo giảm cân thần tốc",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-an-cham-20-phut-meo-don-gian",
    "notes": ""
   },
@@ -694,7 +694,7 @@
    "leadTo": "Giảm cân",
    "date": "28/01/2027",
    "next": "Lộ trình 4 tuần giảm vòng eo cho dân văn phòng",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-cach-nhan-ra-quang-cao-giam-can",
    "notes": ""
   },
@@ -712,7 +712,7 @@
    "leadTo": "Coaching",
    "date": "29/01/2027",
    "next": "Mâm cỗ Tết: món nào nhiều năng lượng nhất?",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-lo-trinh-4-tuan-giam-vong-eo",
    "notes": ""
   },
@@ -730,7 +730,7 @@
    "leadTo": "Giảm cân",
    "date": "30/01/2027",
    "next": "Mứt Tết, hạt dưa: ăn vô thức bao nhiêu?",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-mam-co-tet-mon-nao-nhieu-nang",
    "notes": ""
   },
@@ -748,7 +748,7 @@
    "leadTo": "Giảm cân",
    "date": "31/01/2027",
    "next": "Tiệc tất niên: chiến lược đĩa đầu tiên",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-mut-tet-hat-dua-an-vo-thuc",
    "notes": ""
   },
@@ -766,7 +766,7 @@
    "leadTo": "Giảm cân",
    "date": "01/02/2027",
    "next": "5 việc nên làm trước Tết để không tăng cân",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-tiec-tat-nien-chien-luoc-dia-dau",
    "notes": ""
   },
@@ -784,7 +784,7 @@
    "leadTo": "Giảm cân",
    "date": "02/02/2027",
    "next": "Bánh chưng rán và bánh chưng luộc khác nhau thế nào?",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-5-viec-nen-lam-truoc-tet-de",
    "notes": ""
   },
@@ -802,7 +802,7 @@
    "leadTo": "Giảm cân",
    "date": "03/02/2027",
    "next": "Người gầy ăn Tết: đừng tăng cân bằng mỡ",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-banh-chung-ran-va-banh-chung-luoc",
    "notes": ""
   },
@@ -820,7 +820,7 @@
    "leadTo": "Tăng cân",
    "date": "04/02/2027",
    "next": "Giao thừa: lời chúc kèm một mẹo nhỏ",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-nguoi-gay-an-tet-dung-tang-can",
    "notes": ""
   },
@@ -838,7 +838,7 @@
    "leadTo": "Giảm cân",
    "date": "05/02/2027",
    "next": "Mùng 1: ăn Tết vui, đừng cân mỗi sáng",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-giao-thua-loi-chuc-kem-mot-meo",
    "notes": ""
   },
@@ -856,7 +856,7 @@
    "leadTo": "Giảm cân",
    "date": "06/02/2027",
    "next": "Mùng 2: đi chúc Tết vẫn vận động được",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-mung-1-an-tet-vui-dung-can",
    "notes": ""
   },
@@ -874,7 +874,7 @@
    "leadTo": "Giảm cân",
    "date": "07/02/2027",
    "next": "Đầy bụng, khó tiêu sau Tết: vì sao?",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-mung-2-di-chuc-tet-van-van",
    "notes": ""
   },
@@ -892,7 +892,7 @@
    "leadTo": "Giảm cân",
    "date": "08/02/2027",
    "next": "Lên 2–3 kg sau Tết: đừng hoảng",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-day-bung-kho-tieu-sau-tet-vi",
    "notes": ""
   },
@@ -910,7 +910,7 @@
    "leadTo": "Giảm cân",
    "date": "09/02/2027",
    "next": "Reset 7 ngày sau Tết, không nhịn ăn",
-   "status": "script",
+   "status": "in_series",
    "slug": "hc-len-2-3-kg-sau-tet-dung",
    "notes": ""
   },

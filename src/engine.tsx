@@ -373,6 +373,16 @@ const LIB: Record<string, React.FC<any>> = {
   nutlabel: W2.NutriLabel,
   bp: W2.BpMonitor,
   adphone: W2.AdPhone,
+  abs: W2.DiastasisAbs,
+  doctor: W2.DoctorFig,
+  pills: W2.PillBottle,
+  browser: W2.SearchBrowser,
+  buffet: W2.BuffetTable,
+  house: W2.BuildHouse,
+  fireworks: W2.Fireworks,
+  moto: W2.Moto,
+  dinner: W2.DinnerTable,
+  glucose: W2.GlucoseMeter,
 };
 export const ITEM_TYPES = [...Object.keys(LIB), "wire", "arrow", "cross", "tick", "list", "bar", "blocks", "inflame", "sparkle", "ring"];
 

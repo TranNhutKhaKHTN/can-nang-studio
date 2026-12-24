@@ -6,7 +6,7 @@ import { CC } from "./canvasCard";
 export const NEW_FOOD_KINDS = [
   "oat", "bean", "tofu", "potato", "sweetpotato", "corn", "tomato", "cucumber", "pumpkin", "mushroom",
   "orange", "grape", "avocado", "watermelon", "shrimp", "nuts", "sausage", "banhchung", "springroll",
-  "brownrice", "jam", "seeds", "juice", "soda", "coffee", "chocolate", "icecream", "shake", "granola", "soup",
+  "brownrice", "wholebread", "cereal", "jam", "seeds", "juice", "soda", "coffee", "chocolate", "icecream", "shake", "granola", "soup", "tea", "pickle", "friedbanh", "salt",
 ] as const;
 export type NewFoodKind = (typeof NEW_FOOD_KINDS)[number];
 
@@ -221,6 +221,74 @@ export const NewFoodGlyph: React.FC<{ kind: NewFoodKind; t: number }> = ({ kind,
           {[...Array(14)].map((_, i) => <ellipse key={i} cx={-70 + (i % 7) * 23} cy={-24 - Math.floor(i / 7) * 22 - (i % 7 === 3 ? 10 : 0)} rx={8} ry={4.5} transform={`rotate(${(i * 37) % 60 - 30} ${-70 + (i % 7) * 23} ${-24 - Math.floor(i / 7) * 22})`} fill={i % 2 ? "#c49a63" : "#e6cba0"} />)}
           <path d="M-110,-10 H110 C104,60 60,90 0,90 C-60,90 -104,60 -110,-10 Z" fill="#2f6bff" stroke={I} strokeWidth={6} />
           <path d="M-90,30 H90" stroke="#fff" strokeWidth={6} strokeDasharray="14 10" />
+        </g>
+      );
+    case "wholebread":
+      return (
+        <g>
+          {shadow(100)}
+          <path d="M-96,-30 C-120,-90 -60,-104 0,-96 C60,-104 120,-90 96,-30 V70 C96,90 80,96 66,96 H-66 C-80,96 -96,90 -96,70 Z" fill="#c98a4a" stroke="#7a4a1f" strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-74,-30 C-92,-70 -50,-80 0,-76 C50,-80 92,-70 74,-30 V66 H-74 Z" fill="#e8c28a" />
+          {[[-40, -30], [20, -44], [44, 0], [-20, 20], [-52, 50], [14, 56], [48, 40]].map(([cx, cy], i) => <ellipse key={i} cx={cx} cy={cy} rx={7} ry={3.5} transform={`rotate(${i * 50} ${cx} ${cy})`} fill="#8a5a2a" />)}
+        </g>
+      );
+    case "cereal":
+      return (
+        <g>
+          <ellipse cx={0} cy={-6} rx={104} ry={28} fill="#f4f0e4" stroke="#d6d1c4" strokeWidth={5} />
+          {[[-60, -10], [-24, -20], [14, -14], [50, -6], [-40, 4], [0, 2], [30, 6], [66, -16]].map(([cx, cy], i) => <g key={i}><circle cx={cx} cy={cy} r={11} fill={i % 2 ? "#e8b050" : "#d9923a"} stroke="#a8691f" strokeWidth={3} /><circle cx={cx} cy={cy} r={4} fill="#f4f0e4" /></g>)}
+          {bowl("#ff7a59")}
+          <path d="M-98,40 H98" stroke="#fff" strokeWidth={6} strokeDasharray="14 10" />
+        </g>
+      );
+    case "tea":
+      return (
+        <g>
+          {shadow(110)}
+          {steam(t, [-20, 20])}
+          <ellipse cx={0} cy={78} rx={116} ry={20} fill="#fff" stroke={I} strokeWidth={6} />
+          <path d="M-76,-30 H76 C72,40 50,80 0,80 C-50,80 -72,40 -76,-30 Z" fill="#fff" stroke={I} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-70,-6 H70 C66,44 46,72 0,72 C-46,72 -66,44 -70,-6 Z" fill="#d9923a" />
+          <path d="M76,-6 C124,-10 124,44 66,46" fill="none" stroke={I} strokeWidth={7} strokeLinecap="round" />
+          <ellipse cx={0} cy={-6} rx={70} ry={9} fill="#e8b050" />
+        </g>
+      );
+    case "pickle":
+      return (
+        <g>
+          {shadow(110)}
+          <path d="M-112,-6 H112 C106,62 62,94 0,94 C-62,94 -106,62 -112,-6 Z" fill="#fff" stroke={I} strokeWidth={6} />
+          <ellipse cx={0} cy={-6} rx={104} ry={30} fill="#e8d98a" stroke="#c4b25a" strokeWidth={5} />
+          {[[-56, -12], [-18, -22], [26, -14], [58, -4], [-34, 2], [8, 0]].map(([cx, cy], i) => <ellipse key={i} cx={cx} cy={cy} rx={20} ry={8} transform={`rotate(${i * 35} ${cx} ${cy})`} fill={i % 3 === 0 ? "#f0a050" : i % 3 === 1 ? "#f4ecaa" : "#9ccc65"} stroke="#c4b25a" strokeWidth={3} />)}
+          {[[-6, -30], [40, -22]].map(([cx, cy], i) => <path key={i} d={`M${cx - 14},${cy} q14,-22 28,0`} fill="none" stroke="#5aa03a" strokeWidth={5} strokeLinecap="round" />)}
+        </g>
+      );
+    case "friedbanh":
+      return (
+        <g>
+          {shadow(116)}
+          <ellipse cx={0} cy={62} rx={122} ry={24} fill="#fff" stroke="#e2e2de" strokeWidth={6} />
+          {[[-44, 20, -12], [44, 14, 10], [0, -34, 2]].map(([cx, cy, r], i) => (
+            <g key={i} transform={`translate(${cx} ${cy}) rotate(${r})`}>
+              <path d="M-52,-34 H52 L40,34 H-40 Z" fill="#e0a02e" stroke="#8a5a14" strokeWidth={5} strokeLinejoin="round" />
+              <path d="M-36,-18 H36 L28,20 H-28 Z" fill="#6ab04c" opacity={0.55} />
+              <path d="M-14,-8 L14,-8 L14,8 L-14,8 Z" fill="#f4d27a" />
+              {[[-40, -26], [-10, -28], [26, -26], [38, 24], [-30, 26]].map(([dx, dy], j) => <circle key={j} cx={dx} cy={dy} r={3.5} fill="#fff3b0" />)}
+            </g>
+          ))}
+          <path d="M-70,-82 q10,-20 0,-34 M0,-92 q10,-20 0,-34 M70,-82 q10,-20 0,-34" fill="none" stroke="#cfd6e0" strokeWidth={5} strokeLinecap="round" opacity={0.5 + 0.3 * Math.sin(t * 4)} />
+        </g>
+      );
+    case "salt":
+      return (
+        <g>
+          {shadow(100)}
+          <path d="M-70,-30 H70 L84,84 H-84 Z" fill="#fff" stroke={I} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-62,-30 Q0,-100 62,-30 Z" fill="#cfd6e0" stroke={I} strokeWidth={6} strokeLinejoin="round" />
+          {[-24, 0, 24].map((cx) => <circle key={cx} cx={cx} cy={-52} r={5} fill={I} />)}
+          <rect x={-56} y={6} width={112} height={50} rx={8} fill="#dbeafe" />
+          <text x={0} y={44} textAnchor="middle" fontFamily="Anton" fontSize={36} fill={I}>MUỐI</text>
+          {[[-100, 60], [96, 70], [-84, 90], [112, 40]].map(([cx, cy], i) => <rect key={i} x={cx} y={cy} width={9} height={9} fill="#fff" stroke="#9aa4b5" strokeWidth={2} transform={`rotate(${i * 20} ${cx} ${cy})`} />)}
         </g>
       );
     case "jam":
